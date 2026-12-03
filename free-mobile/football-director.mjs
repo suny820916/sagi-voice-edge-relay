@@ -17,6 +17,11 @@ const roles = {
 
 function classify(text, previous, final) {
   if (/差一点|差点|险些|错失|没能|未能|没有进球|不进|打偏|被取消|进球(?:被判)?无效|越位在先|丢球|出局|扳平未果/.test(text)) return 'SETBACK';
+  // FIFA's VAR communication distinguishes review from the referee's final decision.
+  // https://inside.fifa.com/innovation/news/how-fans-stay-informed-about-var-decisions
+  const goalConfirmed = /(?:主裁判|裁判|VAR)(?:最终|正式|已经)?(?:确认|判定|宣布)(?:这粒|这球|该粒)?(?:进球|入球)有效|(?:进球|入球)(?:最终|正式|已经)?被确认有效/i;
+  const stillPending = /[？?]\s*$|(?:等待|有待|尚未|还未|还没|能否|是否|如果|可能|将要|正在)[^。！？!?；;]{0,16}(?:确认|判定|宣布|有效)/;
+  if (goalConfirmed.test(text) && !stillPending.test(text)) return 'GOAL';
   if (/[？?]\s*$|核查|复核|待确认|尚未确认|进球数|进球纪录|本赛季.*粒|上赛季.*粒|(?:赛前|此前|上一场|上一次|回顾|回放).*?(?:打进|破门|进球|绝杀)/.test(text)) return 'BACKGROUND';
   if (/完成绝杀|绝杀了|反超(?:了|比分|！|!)|成功晋级|锁定晋级|关键扑救|扑出了制胜点球/.test(text)) return 'DECISIVE';
   if (/球进了|打进(?:了|一球)|破门(?:了|！|!|。)|进球了/.test(text)) return 'GOAL';

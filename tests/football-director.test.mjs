@@ -61,3 +61,14 @@ test('scorekeeping, replay and negation do not trigger a live celebration',()=>{
  assert.equal(planFootball('他们反超！')[0].type,'DECISIVE');
  assert.equal(planFootball('前锋破门。')[0].type,'GOAL');
 });
+
+test('VAR review, confirmation and release are distinct beats',()=>{
+ const text='裁判正在复核进球。经VAR复核，主裁判确认进球有效！比赛恢复。';
+ const plan=planFootball(text);
+ assert.deepEqual(plan.map(item=>item.type),['BACKGROUND','GOAL','CLOSING']);
+ assert.equal(plan[2].emotion,'recovery');
+ assert.equal(plan.map(item=>item.text).join(''),text);
+ for(const line of ['正在等待裁判确认进球有效。','如果裁判确认进球有效，主队就晋级。','裁判确认进球有效？','经VAR复核，进球被判无效。']){
+  assert.ok(planFootball(line).every(item=>!item.emphasis),line);
+ }
+});
