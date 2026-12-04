@@ -72,3 +72,16 @@ test('VAR review, confirmation and release are distinct beats',()=>{
   assert.ok(planFootball(line).every(item=>!item.emphasis),line);
  }
 });
+
+test('scoring streak context stays neutral without muting a fresh goal',()=>{
+ for(const text of ['他连续三场比赛都破门了。','过去五场他已经打进了四球。','他近三场都进球了！']){
+  const plan=planFootball(text);
+  assert.equal(plan[0].type,'BACKGROUND',text);
+  assert.equal(plan[0].emphasis,false,text);
+ }
+ const text='他连续三场都进球了，球进了！比赛恢复。';
+ const plan=planFootball(text);
+ assert.deepEqual(plan.map(item=>item.type),['BACKGROUND','GOAL','CLOSING']);
+ assert.equal(plan.map(item=>item.text).join(''),text);
+ assert.equal(planFootball('他连续三场都有进球，刚刚又打进了一球！')[0].type,'GOAL');
+});
