@@ -85,3 +85,13 @@ test('scoring streak context stays neutral without muting a fresh goal',()=>{
  assert.equal(plan.map(item=>item.text).join(''),text);
  assert.equal(planFootball('他连续三场都有进球，刚刚又打进了一球！')[0].type,'GOAL');
 });
+
+test('penalty shootout suspense, save, clincher and release stay distinct',()=>{
+ const text='比赛进入点球大战。主罚点球。门将扑住了这粒点球。门将扑出了制胜点球！比赛结束。';
+ const plan=planFootball(text);
+ assert.deepEqual(plan.map(item=>item.type),['SETUP','SHOT','PRESSURE','DECISIVE','CLOSING']);
+ assert.equal(plan.map(item=>item.text).join(''),text);
+ assert.equal(plan[4].emotion,'recovery');
+ assert.ok(plan[3].intensity>plan[2].intensity);
+ assert.equal(planFootball('如果扑出点球就能锁定晋级。')[0].type,'PRESSURE');
+});

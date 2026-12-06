@@ -27,6 +27,14 @@ function classify(text, previous, final) {
   // https://inside.fifa.com/news/commentator-oatley-comes-full-circle-in-france
   if (/(?:连续|过去|最近|近)\s*[一二两三四五六七八九十百\d]+\s*场[^，,。！？!?]{0,14}(?:进球|破门|打进)/.test(text)
       && !/(?:刚刚|刚才|此刻|又一次)(?:[^，,。！？!?]{0,6})(?:破门|打进|进球|球进了)/.test(text)) return 'BACKGROUND';
+  // FIFA's Germany–Paraguay report distinguishes individual saves from the shootout result.
+  // https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/germany-paraguay-review-highlights
+  const savedPenalty = /扑(?:出了?|住了?|掉了?)[^，,。！？!?]{0,9}点球|点球[^，,。！？!?]{0,6}被扑(?:出|住)/;
+  if (savedPenalty.test(text)) {
+    if (/(?:如果|只要|能否|一旦|有望)/.test(text)) return 'PRESSURE';
+    if (/制胜点球|锁定胜局|赢下点球大战|(?:成功|锁定)晋级/.test(text)) return 'DECISIVE';
+    return 'PRESSURE';
+  }
   if (/完成绝杀|绝杀了|反超(?:了|比分|！|!)|成功晋级|锁定晋级|关键扑救|扑出了制胜点球/.test(text)) return 'DECISIVE';
   if (/球进了|打进(?:了|一球)|破门(?:了|！|!|。)|进球了/.test(text)) return 'GOAL';
   if (/这是属于|这一刻|创造了历史|值得铭记/.test(text)) return 'EMOTIONAL';
