@@ -1,0 +1,53 @@
+name: V1.8 GitHack mobile delivery
+on:
+  push:
+    branches: [feature/voice-v1.8-production]
+    paths:
+      - '.github/workflows/v18-githack-smoke.yml'
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify immutable V1.8 mobile delivery
+        shell: bash
+        run: |
+          set -euo pipefail
+          for HOST in raw.githack.com rawcdn.githack.com; do
+            BASE="https://$HOST/suny820916/sagi-voice-edge-relay/$GITHUB_SHA/free-mobile"
+            echo "checking $BASE/index.html"
+            CODE="$(curl -L --silent --show-error --retry 5 --retry-delay 3 --max-time 30 -D /tmp/page.h -o /tmp/page -w '%{http_code}' "$BASE/index.html")"
+            test "$CODE" = "200"
+            grep -qi '^content-type: text/html' /tmp/page.h
+            grep -q 'FREE V1.8 PRODUCTION' /tmp/page
+            grep -q './pronunciation-lexicon.mjs' /tmp/page
+            grep -q './production-audio.mjs' /tmp/page
+
+            curl -L --fail --silent --show-error --retry 5 --retry-delay 3 "$BASE/pronunciation-lexicon.mjs" -o /tmp/pronunciation.mjs
+            grep -q 'export function applyLexicon' /tmp/pronunciation.mjs
+
+            curl -L --fail --silent --show-error --retry 5 --retry-delay 3 "$BASE/production-audio.mjs" -o /tmp/production.mjs
+            grep -q 'export async function polishAudio' /tmp/production.mjs
+          done
+
+      - name: Verify SAGI TTS CORS for mobile hosts
+        shell: bash
+        run: |
+          set -euo pipefail
+          ENDPOINT="https://sagi-voice-edge-relay.sg3544225.workers.dev/api/direct-tts"
+          for ORIGIN in https://raw.githack.com https://rawcdn.githack.com; do
+            curl --silent --show-error --max-time 20 -X OPTIONS               -H "Origin: $ORIGIN"               -H 'Access-Control-Request-Method: POST'               -H 'Access-Control-Request-Headers: content-type'               -D /tmp/cors.h -o /dev/null "$ENDPOINT"
+            grep -Fqi "access-control-allow-origin: $ORIGIN" /tmp/cors.h
+          done
+
+      - name: Delivery URLs
+        run: |
+          {
+            echo "# SAGI VOICE V1.8 mobile delivery"
+            echo ""
+            echo "- Test: https://raw.githack.com/suny820916/sagi-voice-edge-relay/$GITHUB_SHA/free-mobile/index.html"
+            echo "- Immutable CDN: https://rawcdn.githack.com/suny820916/sagi-voice-edge-relay/$GITHUB_SHA/free-mobile/index.html"
+          } >> "$GITHUB_STEP_SUMMARY"
