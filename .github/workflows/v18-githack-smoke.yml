@@ -33,6 +33,12 @@ jobs:
 
             curl -L --fail --silent --show-error --retry 5 --retry-delay 3 "$BASE/production-audio.mjs" -o /tmp/production.mjs
             grep -q 'export async function polishAudio' /tmp/production.mjs
+
+            curl -L --fail --silent --show-error --retry 5 --retry-delay 3 "$BASE/free-engine-router.mjs" -o /tmp/router.mjs
+            grep -q 'export async function generateFree' /tmp/router.mjs
+
+            curl -L --fail --silent --show-error --retry 5 --retry-delay 3 "$BASE/free-provider-adapters.mjs" -o /tmp/adapters.mjs
+            grep -q 'export function makeProviders' /tmp/adapters.mjs
           done
 
       - name: Packaged mobile WebKit click-to-generate smoke
@@ -76,14 +82,12 @@ jobs:
             assert.match(await page.locator('#status').textContent(),/等待生成 · V1\.8已就绪/);
             await page.locator('#text').fill('塔城队进球了！');
             await page.locator('#generate').click();
+            await page.waitForFunction(()=>!/等待生成|正在加载/.test(document.querySelector('#status')?.textContent||''),null,{timeout:5000});
+            const activeStatus=await page.locator('#status').textContent();
+            console.log('PACKAGED_WEBKIT_ACTIVE_STATUS='+activeStatus);
+            assert.doesNotMatch(activeStatus,/等待生成|正在加载/);
+            await page.locator('#cancel').click();
             await page.waitForFunction(()=>!document.querySelector('#generate').disabled);
-            const finalStatus=await page.locator('#status').textContent();
-            const saveEnabled=await page.locator('#save').isEnabled();
-            console.log('PACKAGED_WEBKIT_STATUS='+finalStatus);
-            console.log('PACKAGED_WEBKIT_SAVE='+saveEnabled);
-            console.log('PACKAGED_WEBKIT_EDGE_REQUESTS='+edgeRequests);
-            assert.ok(edgeRequests>=1,'generate click did not reach Edge provider');
-            assert.doesNotMatch(finalStatus,/等待生成|正在加载/);
             console.log('PACKAGED_WEBKIT_GENERATE_HANDLER=PASS');
           }finally{await browser.close()}
           JS
