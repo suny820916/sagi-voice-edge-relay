@@ -1,0 +1,50 @@
+name: Tencent FRP voice tunnel
+
+on:
+  push:
+    branches: [feature/tencent-frp-voice]
+    paths:
+      - 'deploy/tencent-frp/**'
+      - 'free-mobile/**'
+      - '.github/workflows/tencent-frp-voice-test.yml'
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate frps config
+        run: |
+          set -euo pipefail
+          echo test-token > deploy/tencent-frp/token
+          docker run --rm \
+            -v "$PWD/deploy/tencent-frp:/etc/frp:ro" \
+            ghcr.io/fatedier/frps:v0.72.0 \
+            verify -c /etc/frp/frps.toml
+
+      - name: Validate compose
+        run: docker compose -f deploy/tencent-frp/docker-compose.yml config >/dev/null
+
+      - name: Validate frpc config shape
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("deploy/tencent-frp/frpc.toml.example")
+          s=p.read_text()
+          s=s.replace("__BRIDGE_PORT__","9999")
+          s=s.replace('auth.tokenSource.type = "file"\nauth.tokenSource.file.path = "E:/SAGI/frp/frp_token.txt"','auth.token = "test-token"')
+          Path("/tmp/frpc.toml").write_text(s)
+          PY
+          docker run --rm -v /tmp/frpc.toml:/etc/frp/frpc.toml:ro \
+            ghcr.io/fatedier/frpc:v0.72.0 verify -c /etc/frp/frpc.toml
+
+      - name: Validate fixed-domain mobile integration
+        run: |
+          set -euo pipefail
+          grep -q "fixedBridgeHost='voice.sagisports.cn'" free-mobile/index.html
+          grep -q "validBridgeHost" free-mobile/index.html
+          grep -q "GPT Bridge 地址" free-mobile/index.html
