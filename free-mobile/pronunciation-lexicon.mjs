@@ -19,14 +19,18 @@ export function normalizeLexicon(entries=[]){
 }
 
 export function applyLexicon(text,entries=[]){
-  let spoken=String(text??'');
-  const applied=[];
-  for(const {term,reading} of normalizeLexicon(entries)){
-    if(!spoken.includes(term))continue;
-    const count=spoken.split(term).length-1;
-    spoken=spoken.split(term).join(reading);
-    applied.push({term,reading,count});
-  }
+  const source=String(text??''),normalized=normalizeLexicon(entries);
+  if(!source||!normalized.length)return {text:source,applied:[]};
+  const escaped=value=>value.replace(/[|\\{}()[\]^$+*?.-]/g,'\\$&');
+  const byTerm=new Map(normalized.map(entry=>[entry.term,entry]));
+  const counts=new Map();
+  const pattern=new RegExp(normalized.map(entry=>escaped(entry.term)).join('|'),'gu');
+  const spoken=source.replace(pattern,term=>{
+    counts.set(term,(counts.get(term)||0)+1);
+    return byTerm.get(term).reading;
+  });
+  const applied=normalized.filter(entry=>counts.has(entry.term))
+    .map(entry=>({...entry,count:counts.get(entry.term)}));
   return {text:spoken,applied};
 }
 
@@ -44,8 +48,7 @@ export function saveLexicon(entries,storage=globalThis.localStorage){
 }
 
 export function addLexiconEntry(entries,term,reading){
-  const next=normalizeLexicon([{term,reading},...entries.filter(item=>item?.term!==String(term||'').trim())]);
-  return next;
+  return normalizeLexicon([{term,reading},...entries.filter(item=>item?.term!==String(term||'').trim())]);
 }
 
 export function removeLexiconEntry(entries,term){
