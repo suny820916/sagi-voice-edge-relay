@@ -11,7 +11,7 @@ NETWORK="sagi-net"
 CADDYFILE="/opt/sagi-kit/Caddyfile"
 CADDY_CONTAINER="sagi-kit-web"
 SITE_HOST="/opt/sagi-kit/site"
-MOBILE_REF="feature/tencent-ssh-voice"
+MOBILE_REF="d40ebc731d71884e47db1cec07ac94e4f3139a06"
 MOBILE_BASE="https://raw.githubusercontent.com/suny820916/sagi-voice-edge-relay/${MOBILE_REF}/free-mobile"
 SSHD_SNIPPET="/etc/ssh/sshd_config.d/99-sagi-tunnel.conf"
 
