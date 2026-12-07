@@ -75,8 +75,12 @@ jobs:
             await page.locator('#text').fill('塔城队进球了！');
             await page.locator('#generate').click();
             await page.waitForFunction(()=>!document.querySelector('#generate').disabled);
-            assert.equal(await page.locator('#save').isEnabled(),true);
-            assert.doesNotMatch(await page.locator('#status').textContent(),/等待生成/);
+            const finalStatus=await page.locator('#status').textContent();
+            const saveEnabled=await page.locator('#save').isEnabled();
+            console.log('PACKAGED_WEBKIT_STATUS='+finalStatus);
+            console.log('PACKAGED_WEBKIT_SAVE='+saveEnabled);
+            assert.equal(saveEnabled,true);
+            assert.doesNotMatch(finalStatus,/等待生成/);
             console.log('PACKAGED_WEBKIT_GENERATE=PASS');
           }finally{await browser.close()}
           JS
