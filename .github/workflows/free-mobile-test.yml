@@ -2,7 +2,7 @@ name: Free mobile UI
 on:
   workflow_call:
   push:
-    branches: [feature/free-engine-discovery, feature/voice-v1.7-director, feature/voice-v1.8-production, feature/voice-v1.9-gpt-sovits]
+    branches: [feature/free-engine-discovery, feature/voice-v1.7-director, feature/voice-v1.8-production, feature/voice-v1.9-gpt-sovits, feature/tencent-ssh-voice]
   pull_request:
     branches: [main]
     paths: ['free-mobile/**', 'free-engine-router.mjs', 'free-provider-adapters.mjs', '.github/workflows/free-mobile-test.yml']
