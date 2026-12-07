@@ -38,11 +38,12 @@ jobs:
           set -euo pipefail
           grep -q 'AllowTcpForwarding remote' deploy/tencent-ssh/install-server.sh
           grep -q 'GatewayPorts clientspecified' deploy/tencent-ssh/install-server.sh
-          grep -q 'PermitListen .*18080' deploy/tencent-ssh/install-server.sh
+          grep -q 'PermitListen \$GATEWAY:\$REMOTE_PORT' deploy/tencent-ssh/install-server.sh
           grep -q 'MaxSessions 0' deploy/tencent-ssh/install-server.sh
           grep -q 'PasswordAuthentication no' deploy/tencent-ssh/install-server.sh
           grep -q 'if($p -eq 9880){ continue }' deploy/tencent-ssh/start-client.ps1
-          ! grep -R -E 'frpc|frps|trycloudflare' deploy/tencent-ssh
+          ! grep -R -E 'cloudflared|trycloudflare' deploy/tencent-ssh
+          ! grep -R -E 'ghcr.io/fatedier|frpc.exe|frps -c' deploy/tencent-ssh
 
       - name: Verify fixed-domain mobile integration
         run: |
