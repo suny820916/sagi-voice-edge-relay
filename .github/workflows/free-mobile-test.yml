@@ -165,7 +165,7 @@ jobs:
             await page.locator('#useLearned').uncheck();
             await page.locator('#generate').click();
             await page.waitForFunction(()=>!document.querySelector('#generate').disabled);
-            assert.match(await page.locator('#status').textContent(),/已自动切换：Edge TTS/);
+            assert.match(await page.locator('#status').textContent(),/生成完成：Edge TTS/);
             assert.equal(await page.locator('#save').isEnabled(),true);
             // Regression: failed generation must not expose the preceding audio.
             await page.locator('#mode').selectOption('ai_female');
