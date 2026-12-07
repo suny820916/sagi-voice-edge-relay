@@ -13,8 +13,11 @@ $files = @(
 )
 foreach($file in $files){
   $src = Join-Path $Source $file
+  $dst = Join-Path $Root $file
   if(Test-Path $src){
-    Copy-Item -Force $src (Join-Path $Root $file)
+    if([System.IO.Path]::GetFullPath($src) -ne [System.IO.Path]::GetFullPath($dst)){
+      Copy-Item -Force $src $dst
+    }
   }
 }
 
