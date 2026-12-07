@@ -14,7 +14,9 @@ if(-not $info.ssh_host -or -not $info.remote_bind -or -not $info.host_fingerprin
 
 Write-Host "[2/6] Verifying Tencent SSH host fingerprint..."
 $scan = Join-Path $env:TEMP "sagi_ssh_keyscan.txt"
-& ssh-keyscan.exe -T 10 -p $info.ssh_port -t ed25519 $info.ssh_host 2>$null | Set-Content -Encoding ASCII $scan
+$scanErr = Join-Path $env:TEMP "sagi_ssh_keyscan.err"
+Remove-Item $scan,$scanErr -Force -ErrorAction SilentlyContinue
+$proc = Start-Process -FilePath "ssh-keyscan.exe" -ArgumentList @("-T","10","-p",[string]$info.ssh_port,"-t","ed25519",[string]$info.ssh_host) -NoNewWindow -Wait -PassThru -RedirectStandardOutput $scan -RedirectStandardError $scanErr
 if(-not (Test-Path $scan) -or (Get-Item $scan).Length -eq 0){ throw "Unable to read Tencent SSH host key." }
 $fpLine = & ssh-keygen.exe -lf $scan -E sha256
 $actualFp = ($fpLine -split "\s+")[1]
