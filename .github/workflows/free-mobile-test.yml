@@ -2,7 +2,7 @@ name: Free mobile UI
 on:
   workflow_call:
   push:
-    branches: [feature/free-engine-discovery, feature/voice-v1.7-director]
+    branches: [feature/free-engine-discovery, feature/voice-v1.7-director, feature/voice-v1.8-production]
   pull_request:
     branches: [main]
     paths: ['free-mobile/**', 'free-engine-router.mjs', 'free-provider-adapters.mjs', '.github/workflows/free-mobile-test.yml']
@@ -25,7 +25,7 @@ jobs:
         with:
           node-version: 22
       - run: |
-          node --test tests/football-director.test.mjs tests/director-audio.test.mjs
+          node --test tests/football-director.test.mjs tests/director-audio.test.mjs tests/pronunciation-lexicon.test.mjs tests/production-audio.test.mjs
           cp free-engine-router.mjs free-provider-adapters.mjs free-mobile/
           npm install --no-save playwright
           npx playwright install --with-deps "$TEST_ENGINE"
