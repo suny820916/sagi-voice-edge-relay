@@ -1,0 +1,14 @@
+voice.sagisports.cn {
+    encode zstd gzip
+
+    route {
+        @bridgeFrame query sagiBridge=1
+        reverse_proxy @bridgeFrame sagi-frps:8080
+
+        reverse_proxy /api/* sagi-frps:8080
+
+        root * /srv/voice
+        try_files {path} /index.html
+        file_server
+    }
+}
