@@ -53,7 +53,8 @@ jobs:
             await page.goto('http://127.0.0.1:8765/');
             await page.locator('#text').fill('塔城队进球了！');
             assert.equal(await page.locator('#useLearned').isChecked(),true);
-            assert.equal(await page.locator('#consent').isDisabled(),true);
+            assert.equal(await page.locator('#consent').count(),0);
+            assert.match(await page.locator('#engineStatus').textContent(),/Edge/);
             await page.locator('#professional > summary').click();
             await page.locator('#text').fill('中国足球，\n其实从来不缺路。\n球进了！');
             await page.locator('#inspectPlan').click();
@@ -162,14 +163,12 @@ jobs:
             assert.match(await page.locator('#status').textContent(),/自学匹配/);
             assert.ok(await page.evaluate(()=>localStorage.getItem('sagi-auto-learning-v1-ai_male')));
             await page.locator('#useLearned').uncheck();
-            await page.locator('#consent').check();
             await page.locator('#generate').click();
             await page.waitForFunction(()=>!document.querySelector('#generate').disabled);
             assert.match(await page.locator('#status').textContent(),/已自动切换：Edge TTS/);
             assert.equal(await page.locator('#save').isEnabled(),true);
             // Regression: failed generation must not expose the preceding audio.
             await page.locator('#mode').selectOption('ai_female');
-            assert.equal(await page.locator('#consent').isDisabled(),true);
             const femaleRequest=page.waitForRequest(r=>r.method()==='POST'&&r.url().endsWith('/api/direct-tts'));
             await page.locator('#generate').click();
             assert.equal((await femaleRequest).postDataJSON().mode,'ai_female');
@@ -178,7 +177,6 @@ jobs:
             await page.locator('#mode').selectOption('ai_male');
             await page.unroute('https://sagi-voice-edge-relay.sg3544225.workers.dev/**');
             await page.route('https://sagi-voice-edge-relay.sg3544225.workers.dev/**',r=>reply(r,503));
-            await page.locator('#consent').uncheck();
             await page.locator('#generate').click();
             await page.waitForFunction(()=>!document.querySelector('#generate').disabled);
             assert.equal(await page.locator('#save').isEnabled(),false);
