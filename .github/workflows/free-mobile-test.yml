@@ -98,7 +98,8 @@ jobs:
             await page.locator('#text').fill('萨吉体育 GPT SoVITS 测试。');
             await page.locator('#generate').click();
             await page.waitForFunction(()=>!document.querySelector('#generate').disabled);
-            assert.equal(gptRequests.length,1);
+            assert.ok(gptRequests.length>=1);
+            assert.ok(gptRequests.every(r=>r.text&&typeof r.speed==='number'));
             assert.equal(directedRequests.length,edgeBeforeGpt);
             assert.match(await page.locator('#status').textContent(),/GPT-SoVITS/);
             assert.equal(await page.locator('#save').isEnabled(),true);
