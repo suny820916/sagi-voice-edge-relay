@@ -12,16 +12,15 @@ Write-Host "[1/6] Loading Tencent tunnel info..."
 $info = Invoke-RestMethod -Uri $InfoUrl -TimeoutSec 15
 if(-not $info.ssh_host -or -not $info.remote_bind -or -not $info.host_fingerprint){ throw "Tunnel info is incomplete." }
 
-Write-Host "[2/6] Verifying Tencent SSH host fingerprint..."
-$scan = Join-Path $env:TEMP "sagi_ssh_keyscan.txt"
-$scanErr = Join-Path $env:TEMP "sagi_ssh_keyscan.err"
-Remove-Item $scan,$scanErr -Force -ErrorAction SilentlyContinue
-$proc = Start-Process -FilePath "ssh-keyscan.exe" -ArgumentList @("-T","10","-p",[string]$info.ssh_port,"-t","ed25519",[string]$info.ssh_host) -NoNewWindow -Wait -PassThru -RedirectStandardOutput $scan -RedirectStandardError $scanErr
-if(-not (Test-Path $scan) -or (Get-Item $scan).Length -eq 0){ throw "Unable to read Tencent SSH host key." }
-$fpLine = & ssh-keygen.exe -lf $scan -E sha256
+Write-Host "[2/6] Verifying Tencent SSH host key from HTTPS..."
+if(-not $info.host_public_key){ throw "Tencent tunnel info does not include host_public_key. Update server tunnel-info first." }
+$hostKeyFile = Join-Path $env:TEMP "sagi_ssh_host_key.pub"
+Set-Content -Path $hostKeyFile -Value $info.host_public_key -Encoding ASCII
+$fpLine = & ssh-keygen.exe -lf $hostKeyFile -E sha256
 $actualFp = ($fpLine -split "\s+")[1]
 if($actualFp -ne $info.host_fingerprint){ throw ("SSH host fingerprint mismatch. Expected " + $info.host_fingerprint + ", got " + $actualFp) }
-Copy-Item $scan $KnownHosts -Force
+$knownHostName = if([int]$info.ssh_port -eq 22){ [string]$info.ssh_host } else { "[" + $info.ssh_host + "]:" + $info.ssh_port }
+Set-Content -Path $KnownHosts -Value ($knownHostName + " " + $info.host_public_key) -Encoding ASCII
 
 Write-Host "[3/6] Detecting SAGI GPT Bridge..."
 $ports = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
