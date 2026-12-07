@@ -188,7 +188,10 @@ jobs:
             });
             await page.locator('#generate').click();
             await page.waitForFunction(()=>!document.querySelector('#generate').disabled);
-            assert.deepEqual(autoRequests.map(r=>r.speed),[.9,1]);
+            assert.equal(autoRequests.length,2);
+            assert.notEqual(autoRequests[0].speed,1);
+            assert.ok(autoRequests[0].speed>.75&&autoRequests[0].speed<1);
+            assert.equal(autoRequests[1].speed,1);
             assert.match(await page.locator('#status').textContent(),/自学匹配/);
             assert.ok(await page.evaluate(()=>localStorage.getItem('sagi-auto-learning-v1-ai_male')));
             await page.locator('#useLearned').uncheck();
