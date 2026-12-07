@@ -82,9 +82,21 @@ grep -q "voice.sagisports.cn" "$VOICE_DIR/index.html"
 
 echo "[6/9] 写入 SSH 隧道公开信息（无密钥）"
 HOST_FP="$(ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub -E sha256 | awk '{print $2}')"
-cat > "$VOICE_DIR/tunnel-info.json" <<EOF
-{"ssh_host":"$SSH_HOST","ssh_port":22,"ssh_user":"$SSH_USER","remote_bind":"$GATEWAY","remote_port":$REMOTE_PORT,"host_fingerprint":"$HOST_FP"}
-EOF
+HOST_KEY="$(awk '{print $1" "$2}' /etc/ssh/ssh_host_ed25519_key.pub)"
+python3 - "$VOICE_DIR/tunnel-info.json" "$SSH_HOST" "$SSH_USER" "$GATEWAY" "$REMOTE_PORT" "$HOST_FP" "$HOST_KEY" <<'PY'
+import json, sys
+path, ssh_host, ssh_user, remote_bind, remote_port, host_fp, host_key = sys.argv[1:]
+with open(path, "w", encoding="utf-8") as f:
+    json.dump({
+        "ssh_host": ssh_host,
+        "ssh_port": 22,
+        "ssh_user": ssh_user,
+        "remote_bind": remote_bind,
+        "remote_port": int(remote_port),
+        "host_fingerprint": host_fp,
+        "host_public_key": host_key
+    }, f, ensure_ascii=False)
+PY
 
 echo "[7/9] 更新 voice.sagisports.cn 的 Caddy 路由"
 SITE_DEST="$(docker inspect -f '{{range .Mounts}}{{if eq .Source "/opt/sagi-kit/site"}}{{.Destination}}{{end}}{{end}}' "$CADDY_CONTAINER")"
