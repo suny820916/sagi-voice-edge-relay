@@ -42,6 +42,15 @@ jobs:
           docker run --rm -v /tmp/frpc.toml:/etc/frp/frpc.toml:ro \
             ghcr.io/fatedier/frpc:v0.72.0 verify -c /etc/frp/frpc.toml
 
+      - name: Validate installers and Caddy
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash -n deploy/tencent-frp/install-server.sh
+          pwsh -NoProfile -Command "[System.Management.Automation.Language.Parser]::ParseFile('deploy/tencent-frp/install-client.ps1',[ref]$null,[ref]$null) | Out-Null"
+          docker run --rm -v "$PWD/deploy/tencent-frp/Caddyfile.snippet:/etc/caddy/Caddyfile:ro" caddy:2-alpine \
+            caddy validate --config /etc/caddy/Caddyfile
+
       - name: Validate fixed-domain mobile integration
         run: |
           set -euo pipefail
