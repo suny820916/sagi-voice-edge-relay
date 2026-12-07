@@ -1,4 +1,4 @@
-name: V1.7 mobile Pages preview
+name: V1.7 + V1.8 mobile Pages preview
 on:
   push:
     branches: [feature/voice-v1.7-director]
@@ -32,20 +32,29 @@ jobs:
         with:
           ref: 7c491d947fb28168ad193403f30ddd6a0692a067
           path: stable-preview
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/voice-v1.8-production
+          path: v18-preview
       - name: Package both mobile entry points
         run: |
-          mkdir -p site/free site/v17
+          mkdir -p site/free site/v17 site/v18
           cp -r stable-preview/free-mobile/. site/free/
           cp stable-preview/free-engine-router.mjs stable-preview/free-provider-adapters.mjs site/free/
           cp -r free-mobile/. site/v17/
           cp free-engine-router.mjs free-provider-adapters.mjs site/v17/
+          cp -r v18-preview/free-mobile/. site/v18/
+          cp v18-preview/free-engine-router.mjs v18-preview/free-provider-adapters.mjs site/v18/
           for file in football-director.mjs director-audio.mjs manifest.webmanifest sw.js; do
             test -s "site/v17/$file"
+          done
+          for file in index.html football-director.mjs director-audio.mjs pronunciation-lexicon.mjs production-audio.mjs manifest.webmanifest sw.js; do
+            test -s "site/v18/$file"
           done
           for file in index.html free-engine-router.mjs free-provider-adapters.mjs reference-style.mjs sw.js; do
             test -s "site/free/$file"
           done
-          printf '<!doctype html><meta charset="utf-8"><a href="./free/">SAGI VOICE 免费手机测试版</a>' > site/index.html
+          printf '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><a href="./free/">SAGI VOICE 稳定手机版</a><br><a href="./v17/">V1.7 DIRECTOR 手机版</a><br><a href="./v18/">V1.8 PRODUCTION 手机版</a>' > site/index.html
       - uses: actions/upload-artifact@v4
         with:
           name: sagi-voice-mobile-preview-${{ github.sha }}
@@ -79,3 +88,8 @@ jobs:
           grep -q './football-director.mjs' director.html
           curl --fail --silent --show-error "${PAGE_URL%/}/v17/football-director.mjs" -o director.mjs
           grep -q 'export function planFootball' director.mjs
+          curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-all-errors "${PAGE_URL%/}/v18/" -o v18.html
+          grep -q 'FREE V1.8 PRODUCTION' v18.html
+          grep -q './pronunciation-lexicon.mjs' v18.html
+          curl --fail --silent --show-error "${PAGE_URL%/}/v18/production-audio.mjs" -o production-audio.mjs
+          grep -q 'export async function polishAudio' production-audio.mjs
