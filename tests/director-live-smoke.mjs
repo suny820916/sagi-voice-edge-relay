@@ -46,6 +46,29 @@ try {
     console.log(mode, 'live segmented Edge WAV', pcm.duration.toFixed(2), 'seconds', 'peak', pcm.peak);
   }
   assert.notEqual(results[0].hash,results[1].hash);
+  await page.locator('#professional > summary').click();
+  await page.locator('#director').uncheck();
+  await page.locator('#ab').check();
+  await page.locator('#text').fill('比分一比一。球进了！');
+  const start=requests.length;
+  await page.locator('#generate').click();
+  await page.waitForFunction(()=>!document.querySelector('#generate').disabled,{},{timeout:120_000});
+  assert.deepEqual(requests.slice(start).map(r=>r.style),['football_warm','football_warm','football_pro','football_goal']);
+  const previewHash=async()=>{
+    return page.locator('#abAudio').evaluate(async player=>{
+      const wav=await (await fetch(player.src)).arrayBuffer();
+      return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',wav))).join(',');
+    });
+  };
+  await page.locator('#playA').click();
+  const a=await previewHash();
+  await page.locator('#playB').click();
+  assert.notEqual(await previewHash(),a);
+  assert.equal(await page.locator('#save').isEnabled(),false);
+  await page.locator('#preferB').click();
+  assert.equal(await page.locator('#save').isEnabled(),true);
+  assert.match(await page.locator('#planNote').textContent(),/B 方案/);
+  console.log('Live A/B generated distinct WAVs and selected B became savable.');
 } finally {
   await browser.close();
 }

@@ -32,7 +32,7 @@ $('mode').onchange();
 const emotionLabels={
  background:'沉稳',setup:'铺垫',build:'蓄力',attack:'推进',pressure:'紧张',
  breakthrough:'提速',shot:'射门张力',goal:'进球爆发',decisive:'关键时刻',
- setback:'克制',emotional:'动情',warm:'温情',memory:'回忆',closing:'收束',recovery:'回落'
+ setback:'克制',emotional:'动情',warm:'温情',memory:'回忆',closing:'收束',recovery:'回落',restraint:'克制'
 };
 const styleLabels={
  football_pro:'沉稳解说',football_passion:'比赛张力',football_goal:'关键时刻',
@@ -99,7 +99,8 @@ $('generate').onclick=async()=>{
     onProgress:(index,total)=>$('status').textContent='逐句生成 '+index+'/'+total
    });
    const calm=experimentEnabled?plan.map(item=>({...item,speed:item.speed*.96,
-    intensity:Math.max(0,item.intensity-16),emphasis:false,style:'football_warm'})):plan;
+    intensity:Math.max(0,item.intensity-16),emotion:item.emphasis?'restraint':item.emotion,
+    emphasis:false,style:'football_warm'})):plan;
    result=await render(calm,experimentEnabled?undefined:profile,!experimentEnabled);
    if(experimentEnabled){
     try{
