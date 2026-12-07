@@ -66,6 +66,7 @@ try {
   assert.notEqual(await previewHash(),a);
   assert.equal(await page.locator('#save').isEnabled(),false);
   await page.locator('#preferB').click();
+  await page.waitForFunction(()=>!document.querySelector('#save').disabled);
   assert.equal(await page.locator('#save').isEnabled(),true);
   assert.match(await page.locator('#planNote').textContent(),/B 方案/);
   console.log('Live A/B generated distinct WAVs and selected B became savable.');

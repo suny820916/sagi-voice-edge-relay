@@ -1,0 +1,111 @@
+name: V1.8 mobile Pages preview
+
+on:
+  push:
+    branches: [feature/voice-v1.8-production]
+    paths:
+      - 'free-mobile/**'
+      - 'free-engine-router.mjs'
+      - 'free-provider-adapters.mjs'
+      - 'tests/**'
+      - '.github/workflows/v18-mobile-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sagi-v18-mobile-pages-preview
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    uses: ./.github/workflows/free-mobile-test.yml
+
+  package:
+    needs: browser
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout V1.8 candidate
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Checkout preserved stable mobile
+        uses: actions/checkout@v4
+        with:
+          ref: 7c491d947fb28168ad193403f30ddd6a0692a067
+          path: stable-preview
+
+      - name: Checkout preserved V1.7 director
+        uses: actions/checkout@v4
+        with:
+          ref: feature/voice-v1.7-director
+          path: v17-preview
+
+      - name: Package stable, V1.7 and V1.8 mobile entry points
+        run: |
+          mkdir -p site/free site/v17 site/v18
+
+          cp -r stable-preview/free-mobile/. site/free/
+          cp stable-preview/free-engine-router.mjs stable-preview/free-provider-adapters.mjs site/free/
+
+          cp -r v17-preview/free-mobile/. site/v17/
+          cp v17-preview/free-engine-router.mjs v17-preview/free-provider-adapters.mjs site/v17/
+
+          cp -r free-mobile/. site/v18/
+          cp free-engine-router.mjs free-provider-adapters.mjs site/v18/
+
+          for file in index.html football-director.mjs director-audio.mjs manifest.webmanifest sw.js; do
+            test -s "site/v17/$file"
+          done
+          for file in index.html football-director.mjs director-audio.mjs pronunciation-lexicon.mjs production-audio.mjs manifest.webmanifest sw.js; do
+            test -s "site/v18/$file"
+          done
+
+          cat > site/index.html <<'HTML'
+          <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>SAGI VOICE Mobile</title>
+          <style>body{font:18px system-ui;background:#101310;color:#fff;padding:28px;line-height:1.8}a{display:block;color:#e4ca87;margin:14px 0}</style>
+          <h1>SAGI VOICE</h1>
+          <a href="./free/">稳定手机版</a>
+          <a href="./v17/">V1.7 DIRECTOR 手机版</a>
+          <a href="./v18/">V1.8 PRODUCTION 手机版</a>
+          HTML
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sagi-voice-v18-mobile-preview-${{ github.sha }}
+          path: site/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/
+
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Deploy tested V1.8 mobile preview
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Verify V1.8 mobile entry point
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-delay 4 --retry-all-errors "${PAGE_URL%/}/v18/" -o v18.html
+          grep -q 'FREE V1.8 PRODUCTION' v18.html
+          grep -q './pronunciation-lexicon.mjs' v18.html
+          curl --fail --silent --show-error "${PAGE_URL%/}/v18/production-audio.mjs" -o production-audio.mjs
+          grep -q 'export async function polishAudio' production-audio.mjs
