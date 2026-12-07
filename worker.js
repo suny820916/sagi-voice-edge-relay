@@ -152,7 +152,7 @@ self.addEventListener('fetch',e=>{
 `;
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     const url = new URL(request.url);
     const origin = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") {
