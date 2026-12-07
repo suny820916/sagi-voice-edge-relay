@@ -1,5 +1,6 @@
 // BUILD_TRIGGER: standalone-voice-pwa-r32-persist
 import { synthesizeEdgeDirect } from "./edge-tts-direct.js";
+import { synthesizeGptSoVits, gptSoVitsConfigured } from "./gpt-sovits-client.js";
 
 // BUILD_TRIGGER: wrangler-4.165.0-2026-11-21
 // SAGI VOICE EDGE RELAY
@@ -177,6 +178,53 @@ export default {
           "X-SAGI-Voice-Direct": "1"
         }
       });
+    }
+
+    if (request.method === "GET" && url.pathname === "/api/engine-status") {
+      return directJson({
+        ok:true,
+        primary:"edge-neural",
+        gpt_sovits_configured:gptSoVitsConfigured(env),
+        gpt_sovits_model:String(env?.GPT_SOVITS_MODEL||"GPT-SoVITS"),
+        stable_main_untouched:true
+      },200,origin);
+    }
+
+    if (url.pathname === "/api/gpt-sovits") {
+      if (request.method !== "POST") return directJson({ok:false,error:"METHOD_NOT_ALLOWED"},405,origin);
+      if (!directTtsAllowed(request)) return directJson({ok:false,error:"GPT_SOVITS_RATE_LIMIT"},429,origin);
+      if(!gptSoVitsConfigured(env)) return directJson({ok:false,error:"GPT_SOVITS_NOT_CONFIGURED"},503,origin);
+      let body={};
+      try{body=await request.json()}catch{return directJson({ok:false,error:"INVALID_JSON"},400,origin)}
+      const text=String(body?.text||"").trim();
+      if(!text)return directJson({ok:false,error:"Text required"},400,origin);
+      if(text.length>6000)return directJson({ok:false,error:"Text too long"},413,origin);
+      const payload={
+        text,
+        mode:String(body?.mode||"ai_male"),
+        speed:Number(body?.speed||1),
+        style:String(body?.style||"football_pro"),
+        intensity:Math.max(0,Math.min(100,Number(body?.intensity||60))),
+        emotion_curve:String(body?.emotion_curve||"steady"),
+        segment_index:Math.max(0,Number(body?.segment_index||0)),
+        segment_count:Math.max(1,Math.min(8,Number(body?.segment_count||1)))
+      };
+      try{
+        const result=await synthesizeGptSoVits(payload,env);
+        return routerAudioResponse(result.audio,{
+          provider:result.provider,
+          model:result.model,
+          quality:result.quality,
+          segments:1,
+          route:result.route,
+          fallback:false,
+          performance_style:result.performance_style,
+          tempo:result.tempo,
+          contentType:result.contentType
+        },origin)
+      }catch(err){
+        return directJson({ok:false,error:"GPT_SOVITS_FAILED",detail:String(err?.message||err).slice(0,220)},502,origin)
+      }
     }
 
     if (url.pathname === "/api/voice-router") {
