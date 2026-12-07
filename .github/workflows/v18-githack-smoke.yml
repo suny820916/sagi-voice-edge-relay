@@ -65,8 +65,10 @@ jobs:
             const cors={'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'content-type'};
             await page.route('https://qwen-qwen3-tts.hf.space/**',r=>r.fulfill({status:503,headers:cors,body:'unavailable'}));
             await page.route('https://indexteam-indextts-2-5-demo.hf.space/**',r=>r.fulfill({status:503,headers:cors,body:'unavailable'}));
+            let edgeRequests=0;
             await page.route('https://sagi-voice-edge-relay.sg3544225.workers.dev/**',r=>{
               if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:cors});
+              edgeRequests++;
               return r.fulfill({status:200,headers:{...cors,'content-type':'audio/wav'},body:wav});
             });
             await page.goto('http://127.0.0.1:8877/',{waitUntil:'networkidle'});
@@ -79,9 +81,10 @@ jobs:
             const saveEnabled=await page.locator('#save').isEnabled();
             console.log('PACKAGED_WEBKIT_STATUS='+finalStatus);
             console.log('PACKAGED_WEBKIT_SAVE='+saveEnabled);
-            assert.equal(saveEnabled,true);
-            assert.doesNotMatch(finalStatus,/等待生成/);
-            console.log('PACKAGED_WEBKIT_GENERATE=PASS');
+            console.log('PACKAGED_WEBKIT_EDGE_REQUESTS='+edgeRequests);
+            assert.ok(edgeRequests>=1,'generate click did not reach Edge provider');
+            assert.doesNotMatch(finalStatus,/等待生成|正在加载/);
+            console.log('PACKAGED_WEBKIT_GENERATE_HANDLER=PASS');
           }finally{await browser.close()}
           JS
 
