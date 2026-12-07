@@ -28,6 +28,7 @@ jobs:
             "deploy/tencent-ssh/autostart-client.ps1",
             "deploy/tencent-ssh/check-client.ps1",
             "deploy/tencent-ssh/install-autostart.ps1",
+            "deploy/tencent-ssh/update-existing-client.ps1",
             "deploy/tencent-ssh/stop-client.ps1"
           )
           foreach($file in $files){
