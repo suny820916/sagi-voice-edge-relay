@@ -1,0 +1,59 @@
+name: Tencent SSH voice tunnel
+
+on:
+  push:
+    branches: [feature/tencent-ssh-voice]
+    paths:
+      - 'deploy/tencent-ssh/**'
+      - 'free-mobile/**'
+      - '.github/workflows/tencent-ssh-voice-test.yml'
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Linux installer
+        run: bash -n deploy/tencent-ssh/install-server.sh
+
+      - name: Validate PowerShell scripts
+        shell: pwsh
+        run: |
+          $files = @(
+            "deploy/tencent-ssh/prepare-client.ps1",
+            "deploy/tencent-ssh/start-client.ps1",
+            "deploy/tencent-ssh/autostart-client.ps1",
+            "deploy/tencent-ssh/check-client.ps1",
+            "deploy/tencent-ssh/install-autostart.ps1",
+            "deploy/tencent-ssh/update-existing-client.ps1",
+            "deploy/tencent-ssh/stop-client.ps1"
+          )
+          foreach($file in $files){
+            $tokens=$null; $errors=$null
+            [System.Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors) | Out-Null
+            if($errors.Count -gt 0){ $errors | Format-List | Out-String | Write-Error; exit 1 }
+          }
+
+      - name: Verify security invariants
+        run: |
+          set -euo pipefail
+          grep -q 'AllowTcpForwarding remote' deploy/tencent-ssh/install-server.sh
+          grep -q 'GatewayPorts clientspecified' deploy/tencent-ssh/install-server.sh
+          grep -q 'PermitListen \$GATEWAY:\$REMOTE_PORT' deploy/tencent-ssh/install-server.sh
+          grep -q 'MaxSessions 0' deploy/tencent-ssh/install-server.sh
+          grep -q 'PasswordAuthentication no' deploy/tencent-ssh/install-server.sh
+          grep -q '\$BridgePort = 16468' deploy/tencent-ssh/start-client.ps1
+          grep -q 'RemoteForward .*127.0.0.1:\$BridgePort' deploy/tencent-ssh/start-client.ps1
+          grep -q 'ServerAliveInterval 20' deploy/tencent-ssh/start-client.ps1
+          grep -q 'TCPKeepAlive yes' deploy/tencent-ssh/start-client.ps1
+          grep -q 'SAGI VOICE V1.9 SSH Tunnel' deploy/tencent-ssh/install-autostart.ps1
+          ! grep -R -E 'cloudflared[[:space:]]+tunnel|frpc\.exe[[:space:]]+-c|frps[[:space:]]+-c|docker[[:space:]].*sagi-frps.*up' deploy/tencent-ssh
+
+      - name: Verify fixed-domain mobile integration
+        run: |
+          set -euo pipefail
+          grep -q "fixedBridgeHost='voice.sagisports.cn'" free-mobile/index.html
+          grep -q 'GPT Bridge 地址' free-mobile/index.html
