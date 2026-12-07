@@ -31,7 +31,9 @@
 
 ## 已有环境继续使用
 
-不要重新部署服务器。现有环境只需要继续使用：
+当前机器不要重新部署服务器。优先运行 `update-existing-client.ps1` 做增量更新；它只替换 Windows 客户端脚本，保留 SSH 密钥、`ssh_config`、`known_hosts` 和腾讯云现有配置。
+
+现有环境继续使用：
 
 - `E:\SAGI\ssh-tunnel\ssh_config`
 - `E:\SAGI\ssh-tunnel\known_hosts`
