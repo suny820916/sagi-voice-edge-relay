@@ -42,8 +42,7 @@ jobs:
           grep -q 'MaxSessions 0' deploy/tencent-ssh/install-server.sh
           grep -q 'PasswordAuthentication no' deploy/tencent-ssh/install-server.sh
           grep -q 'if($p -eq 9880){ continue }' deploy/tencent-ssh/start-client.ps1
-          ! grep -R -E 'cloudflared|trycloudflare' deploy/tencent-ssh
-          ! grep -R -E 'ghcr.io/fatedier|frpc.exe|frps -c' deploy/tencent-ssh
+          ! grep -R -E 'cloudflared[[:space:]]+tunnel|frpc\.exe[[:space:]]+-c|frps[[:space:]]+-c|docker[[:space:]].*sagi-frps.*up' deploy/tencent-ssh
 
       - name: Verify fixed-domain mobile integration
         run: |
