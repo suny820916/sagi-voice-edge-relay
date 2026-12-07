@@ -130,9 +130,7 @@ function relayThroughFrame(config,path,init){
   }
   function receive(event){
    if(event.origin!==config.url||event.source!==frame.contentWindow)return;
-   if(event.data?.type==='sagi-gpt-ready'){
-    frame.contentWindow.postMessage({type:'sagi-gpt-call',id,path,key:config.key,body:init.body},config.url);
-   }else if(event.data?.type==='sagi-gpt-result'&&event.data.id===id){
+   if(event.data?.type==='sagi-gpt-result'&&event.data.id===id){
     const {status,mime,body}=event.data;
     finish(null,new Response(body,{status,headers:{'content-type':mime}}));
    }
@@ -140,6 +138,8 @@ function relayThroughFrame(config,path,init){
   if(init.signal?.aborted){cancel();return}
   init.signal?.addEventListener('abort',cancel,{once:true});
   window.addEventListener('message',receive);
+  frame.addEventListener('load',()=>frame.contentWindow?.postMessage(
+   {type:'sagi-gpt-call',id,path,key:config.key,body:init.body},config.url),{once:true});
   frame.src=config.url+'/?sagiBridge=1';
   document.body.append(frame);
  });
