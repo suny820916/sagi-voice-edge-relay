@@ -95,3 +95,15 @@ test('penalty shootout suspense, save, clincher and release stay distinct',()=>{
  assert.ok(plan[3].intensity>plan[2].intensity);
  assert.equal(planFootball('如果扑出点球就能锁定晋级。')[0].type,'PRESSURE');
 });
+
+test('equaliser calls distinguish pursuit, conversion and stoppage-time drama',()=>{
+ for(const line of ['主队有望扳平比分。','如果扳平比分就有机会。','他们试图扳平比分。','他们未扳平比分。']){
+  assert.ok(planFootball(line).every(item=>!item.emphasis),line);
+ }
+ assert.equal(planFootball('客队扳平比分！')[0].type,'GOAL');
+ const text='补时阶段主队扳平了！比赛重新开始。';
+ const plan=planFootball(text);
+ assert.equal(plan[0].type,'DECISIVE');
+ assert.equal(plan[1].emotion,'recovery');
+ assert.equal(plan.map(item=>item.text).join(''),text);
+});
