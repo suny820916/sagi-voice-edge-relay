@@ -118,13 +118,16 @@ jobs:
             await page.waitForFunction(()=>!document.querySelector('#generate').disabled);
             assert.ok(directedRequests.slice(lexiconStart).some(r=>r.text.includes('托朗戈')));
             assert.ok(directedRequests.slice(lexiconStart).every(r=>!r.text.includes('TORANHE')));
+            const regenBaseStart=directedRequests.length;
             await page.locator('#text').fill(directedText);
             await page.locator('#generate').click();
             await page.waitForFunction(()=>!document.querySelector('#generate').disabled);
+            const regenBaseRequests=directedRequests.slice(regenBaseStart);
+            assert.equal(regenBaseRequests.length,5);
             await page.locator('#regenerateSegment').selectOption('3');
             const initialAudio=await page.locator('#audio').getAttribute('src');
             const requestCount=directedRequests.length;
-            const firstGoal=directedRequests[3];
+            const firstGoal=regenBaseRequests[3];
             await page.locator('#segmentDelivery').selectOption('slower');
             await page.locator('#regeneratePart').click();
             await page.waitForFunction(()=>!document.querySelector('#regeneratePart').disabled);
