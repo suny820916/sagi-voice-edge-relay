@@ -80,6 +80,7 @@ jobs:
             assert.ok(directedRequests[3].intensity>directedRequests[4].intensity);
             assert.equal(await page.locator('#save').isEnabled(),true);
             assert.equal(await page.locator('#waveform').isVisible(),true);
+            await page.locator('#pronunciationBox > summary').click();
             await page.locator('#pronunciationTerm').fill('TORANHE');
             await page.locator('#pronunciationReading').fill('托朗戈');
             await page.locator('#addPronunciation').click();
