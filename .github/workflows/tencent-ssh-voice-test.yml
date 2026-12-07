@@ -1,0 +1,51 @@
+name: Tencent SSH voice tunnel
+
+on:
+  push:
+    branches: [feature/tencent-ssh-voice]
+    paths:
+      - 'deploy/tencent-ssh/**'
+      - 'free-mobile/**'
+      - '.github/workflows/tencent-ssh-voice-test.yml'
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Linux installer
+        run: bash -n deploy/tencent-ssh/install-server.sh
+
+      - name: Validate PowerShell installers
+        shell: pwsh
+        run: |
+          $files = @(
+            "deploy/tencent-ssh/prepare-client.ps1",
+            "deploy/tencent-ssh/start-client.ps1",
+            "deploy/tencent-ssh/stop-client.ps1"
+          )
+          foreach($file in $files){
+            $tokens=$null; $errors=$null
+            [System.Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors) | Out-Null
+            if($errors.Count -gt 0){ $errors | Format-List | Out-String | Write-Error; exit 1 }
+          }
+
+      - name: Verify security invariants
+        run: |
+          set -euo pipefail
+          grep -q 'AllowTcpForwarding remote' deploy/tencent-ssh/install-server.sh
+          grep -q 'GatewayPorts clientspecified' deploy/tencent-ssh/install-server.sh
+          grep -q 'PermitListen .*18080' deploy/tencent-ssh/install-server.sh
+          grep -q 'MaxSessions 0' deploy/tencent-ssh/install-server.sh
+          grep -q 'PasswordAuthentication no' deploy/tencent-ssh/install-server.sh
+          grep -q 'if($p -eq 9880){ continue }' deploy/tencent-ssh/start-client.ps1
+          ! grep -R -E 'frpc|frps|trycloudflare' deploy/tencent-ssh
+
+      - name: Verify fixed-domain mobile integration
+        run: |
+          set -euo pipefail
+          grep -q "fixedBridgeHost='voice.sagisports.cn'" free-mobile/index.html
+          grep -q 'GPT Bridge 地址' free-mobile/index.html
