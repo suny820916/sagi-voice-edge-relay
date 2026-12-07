@@ -47,7 +47,7 @@ jobs:
         run: |
           set -euo pipefail
           bash -n deploy/tencent-frp/install-server.sh
-          pwsh -NoProfile -Command "[System.Management.Automation.Language.Parser]::ParseFile('deploy/tencent-frp/install-client.ps1',[ref]$null,[ref]$null) | Out-Null"
+          pwsh -NoProfile -Command '[System.Management.Automation.Language.Parser]::ParseFile("deploy/tencent-frp/install-client.ps1",[ref]$null,[ref]$null) | Out-Null'
           docker run --rm -v "$PWD/deploy/tencent-frp/Caddyfile.snippet:/etc/caddy/Caddyfile:ro" caddy:2-alpine \
             caddy validate --config /etc/caddy/Caddyfile
 
