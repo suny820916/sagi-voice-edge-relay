@@ -30,11 +30,18 @@ function cors(origin) {
 }
 
 const directTtsRate = new Map();
-function directTtsAllowed(request){
+const gptSoVitsRate = new Map();
+function rateAllowed(bucket,request,limit=20){
   const ip=request.headers.get("CF-Connecting-IP")||"unknown";
-  const now=Date.now(),cut=now-60000,rows=(directTtsRate.get(ip)||[]).filter(x=>x>=cut);
-  if(rows.length>=20){directTtsRate.set(ip,rows);return false}
-  rows.push(now);directTtsRate.set(ip,rows);return true
+  const now=Date.now(),cut=now-60000,rows=(bucket.get(ip)||[]).filter(x=>x>=cut);
+  if(rows.length>=limit){bucket.set(ip,rows);return false}
+  rows.push(now);bucket.set(ip,rows);return true
+}
+function directTtsAllowed(request){
+  return rateAllowed(directTtsRate,request,20)
+}
+function gptSoVitsAllowed(request){
+  return rateAllowed(gptSoVitsRate,request,20)
 }
 function directJson(data,status=200,origin=""){
   return new Response(JSON.stringify(data),{status,headers:{
@@ -193,7 +200,7 @@ export default {
 
     if (url.pathname === "/api/gpt-sovits") {
       if (request.method !== "POST") return directJson({ok:false,error:"METHOD_NOT_ALLOWED"},405,origin);
-      if (!directTtsAllowed(request)) return directJson({ok:false,error:"GPT_SOVITS_RATE_LIMIT"},429,origin);
+      if (!gptSoVitsAllowed(request)) return directJson({ok:false,error:"GPT_SOVITS_RATE_LIMIT"},429,origin);
       if(!gptSoVitsConfigured(env)) return directJson({ok:false,error:"GPT_SOVITS_NOT_CONFIGURED"},503,origin);
       let body={};
       try{body=await request.json()}catch{return directJson({ok:false,error:"INVALID_JSON"},400,origin)}
