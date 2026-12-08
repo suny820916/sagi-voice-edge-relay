@@ -36,5 +36,6 @@ export async function generateFree(request, providers, options = {}) {
       controller.abort();
     }
   }
-  throw Object.assign(new Error("免费引擎暂不可用，文案已保留"), {errors});
+  const detail=errors.map(({engine,reason})=>engine+": "+reason).join("；");
+  throw Object.assign(new Error(detail?"生成失败："+detail:"声音引擎暂不可用"), {errors});
 }

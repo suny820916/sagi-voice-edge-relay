@@ -1,0 +1,31 @@
+name: V1.9 GPT-SoVITS integration
+
+on:
+  push:
+    branches: [feature/voice-v1.9-gpt-sovits]
+  workflow_dispatch:
+
+jobs:
+  source:
+    uses: ./.github/workflows/stability-gate.yml
+
+  mobile:
+    uses: ./.github/workflows/free-mobile-test.yml
+
+  package:
+    needs: [source, mobile]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify V1.9 mobile bundle
+        run: |
+          set -euo pipefail
+          test -s free-mobile/index.html
+          test -s free-mobile/free-provider-adapters.mjs
+          test -s gpt-sovits-client.js
+          grep -q 'V1.9 GPT-SoVITS' free-mobile/index.html
+          grep -q 'value="gpt_sovits"' free-mobile/index.html
+          grep -q '/api/gpt-sovits' free-mobile/free-provider-adapters.mjs
+          grep -q 'gpt_sovits_configured' worker.js
+          grep -q 'synthesizeGptSoVits' worker.js
+          node --test tests/gpt-sovits-client.test.mjs

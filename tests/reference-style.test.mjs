@@ -22,7 +22,7 @@ test('learned reference accumulates and reaches Edge without the source recordin
     assert.equal(body.text, '球进了！');
     assert.equal(body.profile, undefined);
     return new Response(new Uint8Array(256), {headers:{'Content-Type':'audio/mpeg'}});
-  }).at(-1);
+  }).find(provider=>provider.engine==='edge');
   await edge.generate({text:'球进了！',mode:'ai_female',profile});
 });
 

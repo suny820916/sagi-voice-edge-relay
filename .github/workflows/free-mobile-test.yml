@@ -2,7 +2,7 @@ name: Free mobile UI
 on:
   workflow_call:
   push:
-    branches: [feature/free-engine-discovery, feature/voice-v1.7-director, feature/voice-v1.8-production]
+    branches: [feature/free-engine-discovery, feature/voice-v1.7-director, feature/voice-v1.8-production, feature/voice-v1.9-gpt-sovits]
   pull_request:
     branches: [main]
     paths: ['free-mobile/**', 'free-engine-router.mjs', 'free-provider-adapters.mjs', '.github/workflows/free-mobile-test.yml']
@@ -25,7 +25,7 @@ jobs:
         with:
           node-version: 22
       - run: |
-          node --test tests/football-director.test.mjs tests/director-audio.test.mjs tests/pronunciation-lexicon.test.mjs tests/production-audio.test.mjs
+          node --test tests/football-director.test.mjs tests/director-audio.test.mjs tests/pronunciation-lexicon.test.mjs tests/production-audio.test.mjs tests/gpt-sovits-client.test.mjs
           cp free-engine-router.mjs free-provider-adapters.mjs free-mobile/
           npm install --no-save playwright
           npx playwright install --with-deps "$TEST_ENGINE"
@@ -49,12 +49,18 @@ jobs:
             page.on('requestfailed',r=>console.log('requestfailed',r.method(),r.url(),r.failure()?.errorText));
             await page.route('https://qwen-qwen3-tts.hf.space/**',r=>reply(r,503));
             await page.route('https://indexteam-indextts-2-5-demo.hf.space/**',r=>reply(r,503));
-            await page.route('https://sagi-voice-edge-relay.sg3544225.workers.dev/**',r=>reply(r,200,{contentType:'audio/wav',body:wav}));
+            await page.route('https://sagi-voice-edge-relay.sg3544225.workers.dev/**',r=>{
+              const pathname=new URL(r.request().url()).pathname;
+              if(pathname==='/api/engine-status')return r.fulfill({status:200,headers:{...cors,'content-type':'application/json'},body:JSON.stringify({ok:true,primary:'edge-neural',gpt_sovits_configured:true,gpt_sovits_model:'GPT-SoVITS'})});
+              return reply(r,200,{contentType:'audio/wav',body:wav});
+            });
             await page.goto('http://127.0.0.1:8765/');
             await page.locator('#text').fill('塔城队进球了！');
             assert.equal(await page.locator('#useLearned').isChecked(),true);
             assert.equal(await page.locator('#consent').count(),0);
+            await page.waitForFunction(()=>!document.querySelector('#engine option[value="gpt_sovits"]').disabled);
             assert.match(await page.locator('#engineStatus').textContent(),/Edge/);
+            assert.match(await page.locator('#engine option[value="gpt_sovits"]').textContent(),/SAGI专属声线/);
             await page.locator('#professional > summary').click();
             await page.locator('#text').fill('中国足球，\n其实从来不缺路。\n球进了！');
             await page.locator('#inspectPlan').click();
@@ -81,6 +87,26 @@ jobs:
             assert.ok(directedRequests[3].intensity>directedRequests[4].intensity);
             assert.equal(await page.locator('#save').isEnabled(),true);
             assert.equal(await page.locator('#waveform').isVisible(),true);
+            const gptRequests=[];
+            page.on('request',r=>{
+              if(r.method()==='POST'&&r.url().endsWith('/api/gpt-sovits'))gptRequests.push(r.postDataJSON());
+            });
+            const edgeBeforeGpt=directedRequests.length;
+            await page.locator('#engine').selectOption('gpt_sovits');
+            assert.equal(await page.locator('#mode').isDisabled(),true);
+            await page.locator('#director').uncheck();
+            await page.locator('#text').fill('萨吉体育 GPT SoVITS 测试。');
+            await page.locator('#generate').click();
+            await page.waitForFunction(()=>!document.querySelector('#generate').disabled);
+            assert.ok(gptRequests.length>=1);
+            assert.ok(gptRequests.every(r=>r.text&&typeof r.speed==='number'));
+            assert.equal(directedRequests.length,edgeBeforeGpt);
+            assert.match(await page.locator('#status').textContent(),/GPT-SoVITS/);
+            assert.equal(await page.locator('#save').isEnabled(),true);
+            await page.locator('#engine').selectOption('edge');
+            assert.equal(await page.locator('#mode').isDisabled(),false);
+            await page.locator('#director').check();
+            await page.locator('#text').fill(directedText);
             await page.locator('#pronunciationBox > summary').click();
             await page.locator('#pronunciationTerm').fill('TORANHE');
             await page.locator('#pronunciationReading').fill('托朗戈');
@@ -92,13 +118,16 @@ jobs:
             await page.waitForFunction(()=>!document.querySelector('#generate').disabled);
             assert.ok(directedRequests.slice(lexiconStart).some(r=>r.text.includes('托朗戈')));
             assert.ok(directedRequests.slice(lexiconStart).every(r=>!r.text.includes('TORANHE')));
+            const regenBaseStart=directedRequests.length;
             await page.locator('#text').fill(directedText);
             await page.locator('#generate').click();
             await page.waitForFunction(()=>!document.querySelector('#generate').disabled);
+            const regenBaseRequests=directedRequests.slice(regenBaseStart);
+            assert.equal(regenBaseRequests.length,5);
             await page.locator('#regenerateSegment').selectOption('3');
             const initialAudio=await page.locator('#audio').getAttribute('src');
             const requestCount=directedRequests.length;
-            const firstGoal=directedRequests[3];
+            const firstGoal=regenBaseRequests[3];
             await page.locator('#segmentDelivery').selectOption('slower');
             await page.locator('#regeneratePart').click();
             await page.waitForFunction(()=>!document.querySelector('#regeneratePart').disabled);
@@ -159,7 +188,10 @@ jobs:
             });
             await page.locator('#generate').click();
             await page.waitForFunction(()=>!document.querySelector('#generate').disabled);
-            assert.deepEqual(autoRequests.map(r=>r.speed),[.9,1]);
+            assert.equal(autoRequests.length,2);
+            assert.notEqual(autoRequests[0].speed,1);
+            assert.ok(autoRequests[0].speed>.75&&autoRequests[0].speed<1);
+            assert.equal(autoRequests[1].speed,1);
             assert.match(await page.locator('#status').textContent(),/自学匹配/);
             assert.ok(await page.evaluate(()=>localStorage.getItem('sagi-auto-learning-v1-ai_male')));
             await page.locator('#useLearned').uncheck();

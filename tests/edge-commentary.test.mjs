@@ -52,7 +52,7 @@ test('female request reaches Edge and cannot fall back to unverified demo voice'
     modes.push(body.mode);
     assert.equal(body.commentary_mode,true);
     return new Response(new Uint8Array(256), {headers:{'Content-Type':'audio/mpeg'}});
-  }).at(-1);
+  }).find(provider=>provider.engine==='edge');
   const demo = {id:'demo',publicDemo:true,allowed:true,generate:async()=>assert.fail('demo called')};
   await generateFree({text:'进球了！',mode:'ai_female'},[demo,edge],{allowPublicDemo:true});
   await generateFree({text:'进球了！'},[edge]);

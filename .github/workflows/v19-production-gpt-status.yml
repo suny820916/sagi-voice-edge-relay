@@ -1,0 +1,50 @@
+name: V1.9 production GPT-SoVITS status
+
+on:
+  push:
+    branches: [feature/voice-v1.9-gpt-sovits]
+    paths: ['.github/workflows/v19-production-gpt-status.yml']
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Wait for production Worker GPT-SoVITS status route
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE='https://sagi-voice-edge-relay.sg3544225.workers.dev'
+          OK=0
+          for TRY in $(seq 1 36); do
+            CODE="$(curl --silent --show-error --max-time 20 -o /tmp/status.json -w '%{http_code}' "$BASE/api/engine-status" || true)"
+            echo "try=$TRY http=$CODE body=$(cat /tmp/status.json 2>/dev/null || true)"
+            if [ "$CODE" = "200" ] && grep -q 'gpt_sovits_configured' /tmp/status.json; then
+              OK=1
+              break
+            fi
+            sleep 5
+          done
+          test "$OK" = "1"
+          python3 - <<'PY'
+          import json
+          d=json.load(open('/tmp/status.json'))
+          assert d.get('ok') is True
+          assert 'gpt_sovits_configured' in d
+          print('GPT_SOVITS_CONFIGURED=',d['gpt_sovits_configured'])
+          print('GPT_SOVITS_MODEL=',d.get('gpt_sovits_model'))
+          PY
+
+      - name: Verify unconfigured GPT route does not fake Edge success
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE='https://sagi-voice-edge-relay.sg3544225.workers.dev'
+          STATUS="$(python3 -c "import json;print(str(json.load(open('/tmp/status.json')).get('gpt_sovits_configured')).lower())")"
+          if [ "$STATUS" = "false" ]; then
+            CODE="$(curl --silent --show-error --max-time 20 -o /tmp/gpt.json -w '%{http_code}' -X POST -H 'Content-Type: application/json' --data '{"text":"塔城队进球了","style":"football_pro","speed":1}' "$BASE/api/gpt-sovits" || true)"
+            echo "gpt route http=$CODE body=$(cat /tmp/gpt.json 2>/dev/null || true)"
+            test "$CODE" = "503"
+            grep -q 'GPT_SOVITS_NOT_CONFIGURED' /tmp/gpt.json
+          fi
