@@ -41,6 +41,8 @@ function classify(text, previous, final) {
     if (/(?:如果|只要|一旦|能否|有望|力争|试图|机会|争取|需要|没|未|等待)[^，,。！？!?]{0,12}扳平/.test(text)) return 'BUILD';
     return /补时|读秒|最后一(?:分钟|刻|秒)/.test(text) ? 'DECISIVE' : 'GOAL';
   }
+  // A conditional lead change is still a developing play.
+  if (/(?:如果|只要|一旦|能否|有望|力争|试图|争取|需要)[^，,。！？!?]{0,18}(?:反超|完成绝杀|成功晋级|锁定晋级)/.test(text)) return 'BUILD';
   if (/完成绝杀|绝杀了|反超(?:了|比分|！|!)|成功晋级|锁定晋级|关键扑救|扑出了制胜点球/.test(text)) return 'DECISIVE';
   if (/球进了|打进(?:了|一球)|破门(?:了|！|!|。)|进球了/.test(text)) return 'GOAL';
   if (/这是属于|这一刻|创造了历史|值得铭记/.test(text)) return 'EMOTIONAL';
