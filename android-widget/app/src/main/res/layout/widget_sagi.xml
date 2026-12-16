@@ -35,7 +35,7 @@
             android:layout_weight="1"
             android:gravity="end"
             android:text="天气  ›"
-            android:textColor="#AFFFFFFFF"
+            android:textColor="#AFFFFFFF"
             android:textSize="12sp" />
     </LinearLayout>
 
