@@ -39,10 +39,7 @@ public class MainActivity extends Activity {
     private TextView trainingTitle;
     private TextView trainingDetail;
     private TextView dateText;
-    private TextView clockD1;
-    private TextView clockD2;
-    private TextView clockD3;
-    private TextView clockD4;
+    private RoundClockView roundClock;
 
     private float swipeDownX;
     private float swipeDownY;
@@ -69,10 +66,7 @@ public class MainActivity extends Activity {
         trainingTitle = findViewById(R.id.trainingTitle);
         trainingDetail = findViewById(R.id.trainingDetail);
         dateText = findViewById(R.id.dateText);
-        clockD1 = findViewById(R.id.clockD1);
-        clockD2 = findViewById(R.id.clockD2);
-        clockD3 = findViewById(R.id.clockD3);
-        clockD4 = findViewById(R.id.clockD4);
+        roundClock = findViewById(R.id.roundClock);
 
         long day = System.currentTimeMillis() / 86400000L;
         trainingIndex = (int) (day % TRAININGS.length);
@@ -179,11 +173,8 @@ public class MainActivity extends Activity {
 
     private void updateClockAndDate() {
         String hm = new SimpleDateFormat("HHmm", Locale.CHINA).format(new Date());
-        if (hm.length() == 4) {
-            clockD1.setText(String.valueOf(hm.charAt(0)));
-            clockD2.setText(String.valueOf(hm.charAt(1)));
-            clockD3.setText(String.valueOf(hm.charAt(2)));
-            clockD4.setText(String.valueOf(hm.charAt(3)));
+        if (roundClock != null && hm.length() == 4) {
+            roundClock.setTime(hm);
         }
         dateText.setText(new SimpleDateFormat("M月d日 · E", Locale.CHINA).format(new Date()));
     }
