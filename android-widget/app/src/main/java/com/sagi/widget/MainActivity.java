@@ -25,14 +25,14 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(Color.rgb(17, 18, 22));
 
         TextView title = new TextView(this);
-        title.setText("SAGI · TODAY");
+        title.setText("SAGI · TODAY V0.2");
         title.setTextColor(Color.WHITE);
         title.setTextSize(28);
         title.setTypeface(null, 1);
         root.addView(title, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView body = new TextView(this);
-        body.setText("已安装标准 Android 小组件。\n\n打开 OPPO Widget Launcher → 找到 ‘SAGI · TODAY’ → 长按拖到桌面。\n\n组件功能：\n• 24 小时时钟 / 日期\n• 每日足球体能训练\n• 点击训练卡换下一练\n• 赛前：打开 SAGI PRE‑MATCH\n• 相机：打开系统相机\n• 天气：尝试打开系统天气");
+        body.setText("Find X6 整页桌面版已安装。\n\n打开 OPPO Widget Launcher → 找到 ‘SAGI · TODAY’ → 拖到一个空白桌面页。\n\nV0.2：\n• 5×6 整页目标尺寸\n• 原始 A·DOT Logo\n• 24 小时时钟 / 日期\n• 每日足球体能训练\n• 赛前 / 相机 / 换一练");
         body.setTextColor(Color.rgb(210,210,215));
         body.setTextSize(17);
         body.setGravity(Gravity.START);
