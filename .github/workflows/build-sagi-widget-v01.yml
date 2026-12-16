@@ -1,8 +1,8 @@
-name: Build SAGI Widget V0.1
+name: Build SAGI Widget V0.2 Full Page
 
 on:
   push:
-    branches: ["sagi-widget-v0.1"]
+    branches: ["sagi-widget-v0.2-fullpage"]
   workflow_dispatch:
 
 jobs:
@@ -40,5 +40,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SAGI-Widget-V0.1-debug
+          name: SAGI-Widget-V0.2-FullPage
           path: android-widget/app/build/outputs/apk/debug/app-debug.apk
