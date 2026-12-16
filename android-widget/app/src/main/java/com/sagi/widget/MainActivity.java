@@ -10,6 +10,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.MediaStore;
 import android.provider.Settings;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.TextView;
@@ -42,6 +43,10 @@ public class MainActivity extends Activity {
     private TextView clockD2;
     private TextView clockD3;
     private TextView clockD4;
+
+    private float swipeDownX;
+    private float swipeDownY;
+    private boolean swipeConsumed = false;
 
     private final Runnable clockTick = new Runnable() {
         @Override
@@ -80,8 +85,7 @@ public class MainActivity extends Activity {
         findViewById(R.id.preMatchButton).setOnClickListener(v ->
                 openUrl("https://sagi-pre-match-p4-r3-test.onrender.com/"));
         findViewById(R.id.cameraButton).setOnClickListener(v -> openCamera());
-        findViewById(R.id.appsButton).setOnClickListener(v ->
-                startActivity(new Intent(this, AppDrawerActivity.class)));
+        findViewById(R.id.appsButton).setOnClickListener(v -> openAppDrawer());
         findViewById(R.id.settingsButton).setOnClickListener(v ->
                 startActivity(new Intent(Settings.ACTION_SETTINGS)));
         findViewById(R.id.weatherButton).setOnClickListener(v -> openWeather());
@@ -110,6 +114,61 @@ public class MainActivity extends Activity {
         super.onResume();
         enterImmersive();
         updateClockAndDate();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        enterImmersive();
+        updateClockAndDate();
+    }
+
+    @Override
+    public void onBackPressed() {
+        // A launcher home screen should not close itself.
+        // Back / edge-back on the HOME page simply stays on SAGI.
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        final float density = getResources().getDisplayMetrics().density;
+        final float minSwipe = 96f * density;
+        final float maxHorizontal = 150f * density;
+        final float systemGestureGuard = 92f * density;
+        final float screenHeight = getResources().getDisplayMetrics().heightPixels;
+
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                swipeDownX = event.getX();
+                swipeDownY = event.getY();
+                swipeConsumed = false;
+                break;
+
+            case MotionEvent.ACTION_MOVE:
+                if (!swipeConsumed) {
+                    float dx = event.getX() - swipeDownX;
+                    float dy = event.getY() - swipeDownY;
+
+                    // Swipe up from the usable home area opens SAGI Apps.
+                    // The bottom ColorOS gesture strip is deliberately excluded.
+                    if (swipeDownY < screenHeight - systemGestureGuard
+                            && dy < -minSwipe
+                            && Math.abs(dx) < maxHorizontal) {
+                        swipeConsumed = true;
+                        openAppDrawer();
+                        return true;
+                    }
+                }
+                break;
+
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL:
+                if (swipeConsumed) return true;
+                break;
+        }
+
+        return super.dispatchTouchEvent(event);
     }
 
     @Override
@@ -172,14 +231,20 @@ public class MainActivity extends Activity {
 
     @SuppressWarnings("deprecation")
     private void enterImmersive() {
+        // Keep the clean full-screen look, but do not force-hide the navigation
+        // gesture area. ColorOS owns that strip and hiding it causes swipe conflicts.
         getWindow().getDecorView().setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY |
                 View.SYSTEM_UI_FLAG_FULLSCREEN |
-                View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
                 View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN |
                 View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION |
                 View.SYSTEM_UI_FLAG_LAYOUT_STABLE
         );
+    }
+
+    private void openAppDrawer() {
+        try {
+            startActivity(new Intent(this, AppDrawerActivity.class));
+        } catch (Exception ignored) { }
     }
 
     private void openUrl(String url) {
