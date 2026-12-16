@@ -1,8 +1,8 @@
-name: Build SAGI Widget V0.2 Full Page
+name: Build SAGI HOME V0.3 Fullscreen
 
 on:
   push:
-    branches: ["sagi-widget-v0.2-fullpage"]
+    branches: ["sagi-home-v0.3-fullscreen"]
   workflow_dispatch:
 
 jobs:
@@ -25,7 +25,6 @@ jobs:
       - name: Install Android SDK 35
         run: |
           SDKMANAGER=$(find /usr/local/lib/android/sdk/cmdline-tools -type f -name sdkmanager | head -n 1)
-          echo "Using $SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
 
@@ -40,5 +39,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SAGI-Widget-V0.2-FullPage
+          name: SAGI-HOME-V0.3-Fullscreen
           path: android-widget/app/build/outputs/apk/debug/app-debug.apk
