@@ -1,8 +1,8 @@
-name: Build SAGI HOME V0.3 Fullscreen
+name: Build SAGI HOME V0.4 Standalone
 
 on:
   push:
-    branches: ["sagi-home-v0.3-fullscreen"]
+    branches: ["sagi-home-v0.4-standalone"]
   workflow_dispatch:
 
 jobs:
@@ -39,5 +39,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SAGI-HOME-V0.3-Fullscreen
+          name: SAGI-HOME-V0.4-Standalone
           path: android-widget/app/build/outputs/apk/debug/app-debug.apk
