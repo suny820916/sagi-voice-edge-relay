@@ -4,157 +4,199 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="16dp"
+    android:padding="20dp"
     android:background="@drawable/widget_bg">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="64dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <ImageView
-            android:layout_width="30dp"
-            android:layout_height="30dp"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
             android:src="@drawable/ic_sagi"
-            android:contentDescription="SAGI" />
+            android:scaleType="fitCenter"
+            android:contentDescription="A·DOT" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:text="SAGI · TODAY"
-            android:textColor="#FFFFFFFF"
-            android:textSize="13sp"
-            android:textStyle="bold" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="SAGI · TODAY"
+                android:textColor="#FFFFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="FOOTBALL · DAILY SYSTEM"
+                android:textColor="#72FFFFFF"
+                android:textSize="9sp" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/weather_text"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="end"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="4dp"
             android:text="天气  ›"
-            android:textColor="#AFFFFFFF"
-            android:textSize="12sp" />
+            android:textColor="#D9FFFFFF"
+            android:textSize="13sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="bottom"
+        android:layout_height="118dp"
+        android:layout_marginTop="12dp"
+        android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <TextClock
             android:id="@+id/time_clock"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:format12Hour="HH:mm"
-            android:format24Hour="HH:mm"
-            android:textColor="#FFFFFFFF"
-            android:textSize="34sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/date_text"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_marginBottom="5dp"
             android:layout_weight="1"
-            android:gravity="end"
-            android:text="12月16日 · 周三"
-            android:textColor="#BFFFFFFF"
-            android:textSize="12sp" />
+            android:format12Hour="HH:mm"
+            android:format24Hour="HH:mm"
+            android:gravity="start|center_vertical"
+            android:textColor="#FFFFFFFF"
+            android:textSize="56sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="end|center_vertical"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/date_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="12月17日 · 周四"
+                android:textColor="#E6FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="今天 · 只做重要的事"
+                android:textColor="#72FFFFFF"
+                android:textSize="10sp" />
+        </LinearLayout>
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/training_card"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="12dp"
         android:layout_weight="1"
         android:background="@drawable/training_bg"
         android:gravity="center_vertical"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:padding="20dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="今日足球体能"
-            android:textColor="#90FFFFFF"
-            android:textSize="11sp" />
+            android:text="TODAY · 今日足球体能"
+            android:textColor="#9AFFFFFF"
+            android:textSize="12sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/training_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:maxLines="1"
+            android:layout_marginTop="12dp"
+            android:maxLines="2"
             android:ellipsize="end"
-            android:text="6 × 20 秒快速碎步"
+            android:text="6 × 10 秒启动冲刺"
             android:textColor="#FFFFFFFF"
-            android:textSize="16sp"
+            android:textSize="26sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/training_detail"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:maxLines="2"
+            android:layout_marginTop="10dp"
+            android:maxLines="3"
             android:ellipsize="end"
-            android:text="20秒快 + 20秒走 · 6组 · 无器械"
-            android:textColor="#BFFFFFFF"
+            android:text="原地启动 · 10秒快 + 40秒恢复 · 6组"
+            android:textColor="#C7FFFFFF"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="低重心 · 动作质量优先 · 完成后充分恢复"
+            android:textColor="#72FFFFFF"
             android:textSize="11sp" />
     </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="42dp"
-        android:layout_marginTop="10dp"
+        android:layout_height="60dp"
+        android:layout_marginTop="16dp"
         android:orientation="horizontal">
 
         <TextView
             android:id="@+id/btn_prematch"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginEnd="5dp"
+            android:layout_marginEnd="6dp"
             android:layout_weight="1"
             android:background="@drawable/button_bg"
             android:gravity="center"
             android:text="赛前"
             android:textColor="#FFFFFFFF"
-            android:textSize="12sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/btn_camera"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginStart="5dp"
-            android:layout_marginEnd="5dp"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="6dp"
             android:layout_weight="1"
             android:background="@drawable/button_bg"
             android:gravity="center"
             android:text="相机"
             android:textColor="#FFFFFFFF"
-            android:textSize="12sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/btn_next"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginStart="5dp"
+            android:layout_marginStart="6dp"
             android:layout_weight="1"
             android:background="@drawable/button_bg"
             android:gravity="center"
             android:text="换一练"
             android:textColor="#FFFFFFFF"
-            android:textSize="12sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>
 
