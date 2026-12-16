@@ -4,21 +4,21 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:paddingStart="24dp"
-    android:paddingTop="22dp"
-    android:paddingEnd="24dp"
-    android:paddingBottom="20dp"
+    android:paddingStart="22dp"
+    android:paddingTop="20dp"
+    android:paddingEnd="22dp"
+    android:paddingBottom="18dp"
     android:background="@drawable/home_overlay">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="74dp"
+        android:layout_height="70dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <ImageView
-            android:layout_width="58dp"
-            android:layout_height="58dp"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
             android:src="@drawable/ic_sagi"
             android:scaleType="fitCenter"
             android:contentDescription="A·DOT" />
@@ -43,16 +43,16 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="FOOTBALL · DAILY SYSTEM"
-                android:textColor="#7FFFFFFF"
-                android:textSize="10sp"
+                android:text="YOUR PHONE · YOUR SYSTEM"
+                android:textColor="#72FFFFFF"
+                android:textSize="9sp"
                 android:letterSpacing="0.08" />
         </LinearLayout>
 
         <TextView
             android:id="@+id/weatherButton"
-            android:layout_width="76dp"
-            android:layout_height="46dp"
+            android:layout_width="74dp"
+            android:layout_height="44dp"
             android:background="@drawable/home_button"
             android:gravity="center"
             android:text="天气 ›"
@@ -61,13 +61,26 @@
             android:textStyle="bold" />
     </LinearLayout>
 
+    <TextView
+        android:id="@+id/launcherStatus"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/home_button"
+        android:gravity="center_vertical"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:text="正在检查默认桌面…"
+        android:textColor="#D8FFFFFF"
+        android:textSize="12sp" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1.05"
+        android:layout_weight="1.0"
         android:gravity="bottom"
         android:orientation="horizontal"
-        android:paddingBottom="16dp">
+        android:paddingBottom="12dp">
 
         <TextClock
             android:id="@+id/homeClock"
@@ -78,7 +91,7 @@
             android:format24Hour="HH:mm"
             android:gravity="start|bottom"
             android:textColor="#FFFFFFFF"
-            android:textSize="72sp"
+            android:textSize="68sp"
             android:textStyle="bold" />
 
         <LinearLayout
@@ -86,7 +99,7 @@
             android:layout_height="match_parent"
             android:gravity="end|bottom"
             android:orientation="vertical"
-            android:paddingBottom="10dp">
+            android:paddingBottom="8dp">
 
             <TextView
                 android:id="@+id/dateText"
@@ -94,15 +107,15 @@
                 android:layout_height="wrap_content"
                 android:text="12月17日 · 周四"
                 android:textColor="#F2FFFFFF"
-                android:textSize="16sp"
+                android:textSize="15sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/dayText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="今天 · 只做重要的事"
+                android:layout_marginTop="5dp"
+                android:text="解锁即 SAGI"
                 android:textColor="#78FFFFFF"
                 android:textSize="10sp" />
         </LinearLayout>
@@ -112,12 +125,12 @@
         android:id="@+id/trainingCard"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginBottom="18dp"
-        android:layout_weight="1.65"
+        android:layout_marginBottom="14dp"
+        android:layout_weight="1.55"
         android:background="@drawable/home_panel"
         android:gravity="center_vertical"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="22dp">
 
         <TextView
             android:layout_width="wrap_content"
@@ -132,38 +145,30 @@
             android:id="@+id/trainingTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="14dp"
             android:maxLines="2"
             android:ellipsize="end"
             android:text="6 × 20 秒快速碎步"
             android:textColor="#FFFFFFFF"
-            android:textSize="30sp"
+            android:textSize="28sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/trainingDetail"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="10dp"
             android:maxLines="3"
             android:ellipsize="end"
             android:text="20秒快 + 20秒走 · 6组 · 无器械"
             android:textColor="#D0FFFFFF"
-            android:textSize="15sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:text="低重心 · 动作质量优先 · 完成后充分恢复"
-            android:textColor="#70FFFFFF"
-            android:textSize="11sp" />
+            android:textSize="14sp" />
 
         <TextView
             android:id="@+id/nextTraining"
-            android:layout_width="130dp"
-            android:layout_height="48dp"
-            android:layout_marginTop="22dp"
+            android:layout_width="126dp"
+            android:layout_height="46dp"
+            android:layout_marginTop="18dp"
             android:background="@drawable/home_button"
             android:gravity="center"
             android:text="换一练"
@@ -174,47 +179,61 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="76dp"
+        android:layout_height="68dp"
         android:orientation="horizontal">
 
         <TextView
             android:id="@+id/preMatchButton"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginEnd="6dp"
+            android:layout_marginEnd="5dp"
             android:layout_weight="1"
             android:background="@drawable/home_button"
             android:gravity="center"
             android:text="赛前"
             android:textColor="#FFFFFFFF"
-            android:textSize="16sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/cameraButton"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginStart="6dp"
-            android:layout_marginEnd="6dp"
+            android:layout_marginStart="5dp"
+            android:layout_marginEnd="5dp"
             android:layout_weight="1"
             android:background="@drawable/home_button"
             android:gravity="center"
             android:text="相机"
             android:textColor="#FFFFFFFF"
-            android:textSize="16sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/filesButton"
+            android:id="@+id/appsButton"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginStart="6dp"
+            android:layout_marginStart="5dp"
+            android:layout_marginEnd="5dp"
             android:layout_weight="1"
             android:background="@drawable/home_button"
             android:gravity="center"
-            android:text="文件"
+            android:text="应用"
             android:textColor="#FFFFFFFF"
-            android:textSize="16sp"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/settingsButton"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="5dp"
+            android:layout_weight="1"
+            android:background="@drawable/home_button"
+            android:gravity="center"
+            android:text="设置"
+            android:textColor="#FFFFFFFF"
+            android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>
 
