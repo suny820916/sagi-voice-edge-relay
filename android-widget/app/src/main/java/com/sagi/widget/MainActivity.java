@@ -1,141 +1,201 @@
 package com.sagi.widget;
 
 import android.app.Activity;
+import android.app.TimePickerDialog;
+import android.app.WallpaperManager;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
-import android.provider.MediaStore;
 import android.provider.Settings;
 import android.view.View;
-import android.view.WindowManager;
+import android.widget.CheckBox;
+import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.io.InputStream;
+import java.util.Calendar;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
-    private static final String[][] TRAININGS = new String[][]{
-            {"6 × 20 秒快速碎步", "20秒快 + 20秒走 · 6组 · 无器械"},
-            {"5 × 30 秒侧向移动", "低重心横移 · 30秒做 + 30秒休 · 5组"},
-            {"4 × 8 次单腿提膝", "左右各8次 · 控制落地 · 4组"},
-            {"6 × 10 秒启动冲刺", "原地启动 · 10秒快 + 40秒恢复 · 6组"},
-            {"3 × 45 秒核心稳定", "平板支撑或死虫 · 45秒做 + 30秒休"},
-            {"4 × 12 次弹力带侧步", "小型弹力带可选 · 左右各12步 · 4组"},
-            {"5 × 20 秒高频提膝", "前脚掌轻触地 · 20秒做 + 20秒休 · 5组"},
-            {"4 × 30 秒影子防守", "后退 + 侧移 + 前压 · 30秒做 + 30秒休"}
-    };
+    private static final int PICK_BASE = 500;
+    private static final String PREFS = "sagi_wallpaper_prefs";
+    private static final int[] DEFAULT_H = {6, 10, 18, 22};
+    private static final int[] DEFAULT_M = {30, 0, 30, 30};
 
-    private int trainingIndex;
-    private TextView trainingTitle;
-    private TextView trainingDetail;
+    private final TextView[] timeViews = new TextView[4];
+    private final TextView[] pickViews = new TextView[4];
+    private final ImageView[] thumbs = new ImageView[4];
+    private TextView statusText;
+    private TextView enableButton;
+    private CheckBox lockCheck;
+    private SharedPreferences prefs;
+    private int pendingSlot = -1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        // Show the real system wallpaper behind this normal Activity window.
-        // This keeps the stable Activity model from V0.3.1 and avoids translucent-Activity issues.
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER);
-
         setContentView(R.layout.activity_main);
-        enterImmersive();
 
-        trainingTitle = findViewById(R.id.trainingTitle);
-        trainingDetail = findViewById(R.id.trainingDetail);
+        prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        statusText = findViewById(R.id.statusText);
+        enableButton = findViewById(R.id.enableButton);
+        lockCheck = findViewById(R.id.lockCheck);
 
-        long day = System.currentTimeMillis() / 86400000L;
-        trainingIndex = (int) (day % TRAININGS.length);
-        renderTraining();
+        timeViews[0] = findViewById(R.id.time0);
+        timeViews[1] = findViewById(R.id.time1);
+        timeViews[2] = findViewById(R.id.time2);
+        timeViews[3] = findViewById(R.id.time3);
 
-        TextView date = findViewById(R.id.dateText);
-        date.setText(new SimpleDateFormat("M月d日 · E", Locale.CHINA).format(new Date()));
+        pickViews[0] = findViewById(R.id.pick0);
+        pickViews[1] = findViewById(R.id.pick1);
+        pickViews[2] = findViewById(R.id.pick2);
+        pickViews[3] = findViewById(R.id.pick3);
 
-        findViewById(R.id.nextTraining).setOnClickListener(v -> nextTraining());
-        findViewById(R.id.trainingCard).setOnClickListener(v -> nextTraining());
+        thumbs[0] = findViewById(R.id.thumb0);
+        thumbs[1] = findViewById(R.id.thumb1);
+        thumbs[2] = findViewById(R.id.thumb2);
+        thumbs[3] = findViewById(R.id.thumb3);
 
-        findViewById(R.id.preMatchButton).setOnClickListener(v -> openUrl("https://sagi-pre-match-p4-r3-test.onrender.com/"));
-        findViewById(R.id.cameraButton).setOnClickListener(v -> openCamera());
-        findViewById(R.id.filesButton).setOnClickListener(v -> openFiles());
-        findViewById(R.id.weatherButton).setOnClickListener(v -> openWeather());
+        lockCheck.setChecked(prefs.getBoolean("also_lock", false));
+        lockCheck.setOnCheckedChangeListener((buttonView, isChecked) ->
+                prefs.edit().putBoolean("also_lock", isChecked).apply());
+
+        for (int i = 0; i < 4; i++) {
+            final int slot = i;
+            timeViews[i].setOnClickListener(v -> chooseTime(slot));
+            pickViews[i].setOnClickListener(v -> chooseImage(slot));
+        }
+
+        enableButton.setOnClickListener(v -> toggleEnabled());
+        findViewById(R.id.applyNowButton).setOnClickListener(v -> applyCurrentSlot(true));
+        findViewById(R.id.settingsButton).setOnClickListener(v -> openAppSettings());
+
+        refreshUi();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        enterImmersive();
+        refreshUi();
+    }
+
+    private void refreshUi() {
+        for (int i = 0; i < 4; i++) {
+            int h = prefs.getInt("hour_" + i, DEFAULT_H[i]);
+            int m = prefs.getInt("min_" + i, DEFAULT_M[i]);
+            timeViews[i].setText(String.format(Locale.CHINA, "%02d:%02d", h, m));
+
+            String raw = prefs.getString("uri_" + i, null);
+            if (raw != null) {
+                pickViews[i].setText("已选择 · 更换");
+                try {
+                    thumbs[i].setImageURI(Uri.parse(raw));
+                } catch (Exception e) {
+                    thumbs[i].setImageResource(R.drawable.ic_sagi);
+                }
+            } else {
+                pickViews[i].setText("选择壁纸");
+                thumbs[i].setImageResource(R.drawable.ic_sagi);
+            }
+        }
+
+        boolean enabled = prefs.getBoolean("enabled", false);
+        enableButton.setText(enabled ? "关闭自动轮换" : "开启自动轮换");
+
+        int selected = countSelected();
+        if (enabled) {
+            statusText.setText("运行中 · 已选择 " + selected + "/4 张 · 下一次会按设定时段自动切换");
+        } else {
+            statusText.setText("未启用 · 已选择 " + selected + "/4 张");
+        }
+    }
+
+    private int countSelected() {
+        int count = 0;
+        for (int i = 0; i < 4; i++) {
+            if (prefs.getString("uri_" + i, null) != null) count++;
+        }
+        return count;
+    }
+
+    private void chooseTime(int slot) {
+        int h = prefs.getInt("hour_" + slot, DEFAULT_H[slot]);
+        int m = prefs.getInt("min_" + slot, DEFAULT_M[slot]);
+        new TimePickerDialog(this, (view, hourOfDay, minute) -> {
+            prefs.edit()
+                    .putInt("hour_" + slot, hourOfDay)
+                    .putInt("min_" + slot, minute)
+                    .apply();
+            if (prefs.getBoolean("enabled", false)) {
+                WallpaperScheduler.scheduleSlot(this, slot);
+            }
+            refreshUi();
+        }, h, m, true).show();
+    }
+
+    private void chooseImage(int slot) {
+        pendingSlot = slot;
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("image/*");
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        startActivityForResult(intent, PICK_BASE + slot);
     }
 
     @Override
-    public void onWindowFocusChanged(boolean hasFocus) {
-        super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) enterImmersive();
-    }
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
 
-    private void nextTraining() {
-        trainingIndex = (trainingIndex + 1) % TRAININGS.length;
-        renderTraining();
-    }
+        int slot = requestCode - PICK_BASE;
+        if (slot < 0 || slot > 3) slot = pendingSlot;
+        if (slot < 0 || slot > 3) return;
 
-    private void renderTraining() {
-        trainingTitle.setText(TRAININGS[trainingIndex][0]);
-        trainingDetail.setText(TRAININGS[trainingIndex][1]);
-    }
-
-    @SuppressWarnings("deprecation")
-    private void enterImmersive() {
-        getWindow().getDecorView().setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY |
-                View.SYSTEM_UI_FLAG_FULLSCREEN |
-                View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
-                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN |
-                View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION |
-                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-        );
-    }
-
-    private void openUrl(String url) {
+        Uri uri = data.getData();
         try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
         } catch (Exception ignored) { }
+
+        prefs.edit().putString("uri_" + slot, uri.toString()).apply();
+        refreshUi();
     }
 
-    private void openCamera() {
-        try {
-            startActivity(new Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA));
-        } catch (Exception e) {
-            try {
-                startActivity(new Intent(MediaStore.ACTION_IMAGE_CAPTURE));
-            } catch (Exception ignored) { }
+    private void toggleEnabled() {
+        boolean now = !prefs.getBoolean("enabled", false);
+        if (now && countSelected() == 0) {
+            Toast.makeText(this, "先至少选择一张壁纸", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        prefs.edit().putBoolean("enabled", now).apply();
+        if (now) {
+            WallpaperScheduler.scheduleAll(this);
+            applyCurrentSlot(false);
+            Toast.makeText(this, "SAGI 自动壁纸已开启", Toast.LENGTH_SHORT).show();
+        } else {
+            WallpaperScheduler.cancelAll(this);
+            Toast.makeText(this, "已关闭自动轮换", Toast.LENGTH_SHORT).show();
+        }
+        refreshUi();
+    }
+
+    private void applyCurrentSlot(boolean toast) {
+        int slot = WallpaperScheduler.currentSlot(this);
+        if (WallpaperScheduler.applySlot(this, slot)) {
+            if (toast) Toast.makeText(this, "已应用当前时段壁纸", Toast.LENGTH_SHORT).show();
+        } else if (toast) {
+            Toast.makeText(this, "当前时段还没有选择壁纸", Toast.LENGTH_SHORT).show();
         }
     }
 
-    private void openFiles() {
+    private void openAppSettings() {
         try {
-            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-            intent.setType("*/*");
-            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+            intent.setData(Uri.parse("package:" + getPackageName()));
             startActivity(intent);
-        } catch (Exception e) {
-            try {
-                startActivity(new Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS));
-            } catch (Exception ignored) { }
-        }
-    }
-
-    private void openWeather() {
-        String[] packages = new String[]{"com.coloros.weather2", "com.coloros.weather", "com.oplus.weather"};
-        for (String pkg : packages) {
-            try {
-                Intent launch = getPackageManager().getLaunchIntentForPackage(pkg);
-                if (launch != null) {
-                    startActivity(launch);
-                    return;
-                }
-            } catch (Exception ignored) { }
-        }
-        try {
-            startActivity(new Intent(Settings.ACTION_SETTINGS));
         } catch (Exception ignored) { }
     }
 }
