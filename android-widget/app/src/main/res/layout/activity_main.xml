@@ -5,49 +5,41 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:paddingStart="22dp"
-    android:paddingTop="20dp"
+    android:paddingTop="18dp"
     android:paddingEnd="22dp"
     android:paddingBottom="18dp"
     android:background="@drawable/home_overlay">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="70dp"
+        android:layout_height="66dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <ImageView
-            android:layout_width="56dp"
-            android:layout_height="56dp"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
             android:src="@drawable/ic_sagi"
             android:scaleType="fitCenter"
             android:contentDescription="A·DOT" />
 
-        <LinearLayout
+        <View
+            android:layout_width="1dp"
+            android:layout_height="30dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:background="#48FFFFFF"/>
+
+        <TextView
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginStart="14dp"
             android:layout_weight="1"
             android:gravity="center_vertical"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="SAGI · HOME"
-                android:textColor="#FFFFFFFF"
-                android:textSize="22sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="YOUR PHONE · YOUR SYSTEM"
-                android:textColor="#72FFFFFF"
-                android:textSize="9sp"
-                android:letterSpacing="0.08" />
-        </LinearLayout>
+            android:text="HOME"
+            android:textColor="#FFFFFFFF"
+            android:textSize="21sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.06" />
 
         <TextView
             android:id="@+id/weatherButton"
@@ -56,69 +48,123 @@
             android:background="@drawable/home_button"
             android:gravity="center"
             android:text="天气 ›"
-            android:textColor="#FFFFFFFF"
+            android:textColor="#E6FFFFFF"
             android:textSize="13sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/launcherStatus"
-        android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:layout_marginTop="6dp"
-        android:background="@drawable/home_button"
-        android:gravity="center_vertical"
-        android:paddingStart="14dp"
-        android:paddingEnd="14dp"
-        android:text="正在检查默认桌面…"
-        android:textColor="#D8FFFFFF"
-        android:textSize="12sp" />
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1.0"
-        android:gravity="bottom"
-        android:orientation="horizontal"
-        android:paddingBottom="12dp">
-
-        <TextClock
-            android:id="@+id/homeClock"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:format12Hour="HH:mm"
-            android:format24Hour="HH:mm"
-            android:gravity="start|bottom"
-            android:textColor="#FFFFFFFF"
-            android:textSize="68sp"
-            android:textStyle="bold" />
+        android:layout_weight="1.22"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingTop="8dp"
+        android:paddingBottom="10dp">
 
         <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:gravity="end|bottom"
-            android:orientation="vertical"
-            android:paddingBottom="8dp">
+            android:id="@+id/colorClock"
+            android:layout_width="match_parent"
+            android:layout_height="150dp"
+            android:gravity="center"
+            android:orientation="horizontal">
 
             <TextView
-                android:id="@+id/dateText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="12月17日 · 周四"
-                android:textColor="#F2FFFFFF"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:id="@+id/clockD1"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="58sp"
+                android:autoSizeMaxTextSize="94sp"
+                android:autoSizeStepGranularity="2sp"
+                android:fontFamily="sans-serif-rounded"
+                android:gravity="center"
+                android:text="0"
+                android:textColor="#A88CFF"
+                android:textStyle="bold"
+                android:includeFontPadding="false"/>
 
             <TextView
-                android:id="@+id/dayText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:text="解锁即 SAGI"
-                android:textColor="#78FFFFFF"
-                android:textSize="10sp" />
+                android:id="@+id/clockD2"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="58sp"
+                android:autoSizeMaxTextSize="94sp"
+                android:autoSizeStepGranularity="2sp"
+                android:fontFamily="sans-serif-rounded"
+                android:gravity="center"
+                android:text="9"
+                android:textColor="#E45DB7"
+                android:textStyle="bold"
+                android:includeFontPadding="false"/>
+
+            <LinearLayout
+                android:layout_width="34dp"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <View
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_marginBottom="8dp"
+                    android:alpha="0.88"
+                    android:background="@drawable/clock_dot"/>
+
+                <View
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_marginTop="8dp"
+                    android:alpha="0.78"
+                    android:background="@drawable/clock_dot"/>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/clockD3"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="58sp"
+                android:autoSizeMaxTextSize="94sp"
+                android:autoSizeStepGranularity="2sp"
+                android:fontFamily="sans-serif-rounded"
+                android:gravity="center"
+                android:text="4"
+                android:textColor="#7046F0"
+                android:textStyle="bold"
+                android:includeFontPadding="false"/>
+
+            <TextView
+                android:id="@+id/clockD4"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="58sp"
+                android:autoSizeMaxTextSize="94sp"
+                android:autoSizeStepGranularity="2sp"
+                android:fontFamily="sans-serif-rounded"
+                android:gravity="center"
+                android:text="1"
+                android:textColor="#AD2DB7"
+                android:textStyle="bold"
+                android:includeFontPadding="false"/>
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/dateText"
+            android:layout_width="match_parent"
+            android:layout_height="38dp"
+            android:gravity="center"
+            android:text="12月17日 · 周四"
+            android:textColor="#E8FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.04"/>
     </LinearLayout>
 
     <LinearLayout
@@ -126,60 +172,71 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginBottom="14dp"
-        android:layout_weight="1.55"
+        android:layout_weight="1.42"
         android:background="@drawable/home_panel"
         android:gravity="center_vertical"
-        android:orientation="vertical"
-        android:padding="22dp">
+        android:orientation="horizontal"
+        android:paddingStart="22dp"
+        android:paddingTop="18dp"
+        android:paddingEnd="18dp"
+        android:paddingBottom="18dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="TODAY · 今日足球体能"
-            android:textColor="#9FFFFFFF"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.08" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/trainingTitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:maxLines="2"
-            android:ellipsize="end"
-            android:text="6 × 20 秒快速碎步"
-            android:textColor="#FFFFFFFF"
-            android:textSize="28sp"
-            android:textStyle="bold" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="TODAY · 今日足球体能"
+                android:textColor="#B8B0A0FF"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.08" />
 
-        <TextView
-            android:id="@+id/trainingDetail"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:maxLines="3"
-            android:ellipsize="end"
-            android:text="20秒快 + 20秒走 · 6组 · 无器械"
-            android:textColor="#D0FFFFFF"
-            android:textSize="14sp" />
+            <TextView
+                android:id="@+id/trainingTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:text="6 × 10 秒启动冲刺"
+                android:textColor="#FFFFFFFF"
+                android:textSize="27sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/trainingDetail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="9dp"
+                android:maxLines="3"
+                android:ellipsize="end"
+                android:text="原地启动 · 10秒快 + 40秒恢复 · 6组"
+                android:textColor="#C7FFFFFF"
+                android:textSize="14sp" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/nextTraining"
-            android:layout_width="126dp"
-            android:layout_height="46dp"
-            android:layout_marginTop="18dp"
+            android:layout_width="82dp"
+            android:layout_height="82dp"
+            android:layout_marginStart="12dp"
             android:background="@drawable/home_button"
             android:gravity="center"
             android:text="换一练"
             android:textColor="#FFFFFFFF"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:textSize="13sp"
+            android:textStyle="bold"/>
     </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="68dp"
+        android:layout_height="66dp"
         android:orientation="horizontal">
 
         <TextView
