@@ -3,10 +3,11 @@ package com.sagi.widget;
 import android.app.Activity;
 import android.app.role.RoleManager;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.MediaStore;
 import android.provider.Settings;
 import android.view.View;
@@ -19,6 +20,7 @@ import java.util.Locale;
 
 public class MainActivity extends Activity {
     private static final int REQUEST_HOME_ROLE = 701;
+
     private static final String[][] TRAININGS = new String[][]{
             {"6 × 20 秒快速碎步", "20秒快 + 20秒走 · 6组 · 无器械"},
             {"5 × 30 秒侧向移动", "低重心横移 · 30秒做 + 30秒休 · 5组"},
@@ -30,11 +32,26 @@ public class MainActivity extends Activity {
             {"4 × 30 秒影子防守", "后退 + 侧移 + 前压 · 30秒做 + 30秒休"}
     };
 
+    private final Handler clockHandler = new Handler(Looper.getMainLooper());
+
     private int trainingIndex;
     private TextView trainingTitle;
     private TextView trainingDetail;
-    private TextView launcherStatus;
-    private SharedPreferences prefs;
+    private TextView dateText;
+    private TextView clockD1;
+    private TextView clockD2;
+    private TextView clockD3;
+    private TextView clockD4;
+
+    private final Runnable clockTick = new Runnable() {
+        @Override
+        public void run() {
+            updateClockAndDate();
+            long now = System.currentTimeMillis();
+            long delay = 60000L - (now % 60000L) + 60L;
+            clockHandler.postDelayed(this, delay);
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,17 +61,18 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_main);
         enterImmersive();
 
-        prefs = getSharedPreferences("sagi_launcher", MODE_PRIVATE);
         trainingTitle = findViewById(R.id.trainingTitle);
         trainingDetail = findViewById(R.id.trainingDetail);
-        launcherStatus = findViewById(R.id.launcherStatus);
+        dateText = findViewById(R.id.dateText);
+        clockD1 = findViewById(R.id.clockD1);
+        clockD2 = findViewById(R.id.clockD2);
+        clockD3 = findViewById(R.id.clockD3);
+        clockD4 = findViewById(R.id.clockD4);
 
         long day = System.currentTimeMillis() / 86400000L;
         trainingIndex = (int) (day % TRAININGS.length);
         renderTraining();
-
-        TextView date = findViewById(R.id.dateText);
-        date.setText(new SimpleDateFormat("M月d日 · E", Locale.CHINA).format(new Date()));
+        updateClockAndDate();
 
         findViewById(R.id.nextTraining).setOnClickListener(v -> nextTraining());
         findViewById(R.id.trainingCard).setOnClickListener(v -> nextTraining());
@@ -68,21 +86,30 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(Settings.ACTION_SETTINGS)));
         findViewById(R.id.weatherButton).setOnClickListener(v -> openWeather());
 
-        launcherStatus.setOnClickListener(v -> requestHomeRole());
-
-        updateHomeStatus();
-
-        if (!isHomeRoleHeld() && !prefs.getBoolean("role_prompted_once", false)) {
-            prefs.edit().putBoolean("role_prompted_once", true).apply();
-            launcherStatus.postDelayed(this::requestHomeRole, 650);
+        // Keep HOME role behavior, but do not show any test/status copy on the home screen.
+        if (!isHomeRoleHeld()) {
+            findViewById(R.id.root).postDelayed(this::requestHomeRole, 700);
         }
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        clockHandler.removeCallbacks(clockTick);
+        clockHandler.post(clockTick);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        clockHandler.removeCallbacks(clockTick);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         enterImmersive();
-        updateHomeStatus();
+        updateClockAndDate();
     }
 
     @Override
@@ -91,12 +118,15 @@ public class MainActivity extends Activity {
         if (hasFocus) enterImmersive();
     }
 
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == REQUEST_HOME_ROLE) {
-            updateHomeStatus();
+    private void updateClockAndDate() {
+        String hm = new SimpleDateFormat("HHmm", Locale.CHINA).format(new Date());
+        if (hm.length() == 4) {
+            clockD1.setText(String.valueOf(hm.charAt(0)));
+            clockD2.setText(String.valueOf(hm.charAt(1)));
+            clockD3.setText(String.valueOf(hm.charAt(2)));
+            clockD4.setText(String.valueOf(hm.charAt(3)));
         }
+        dateText.setText(new SimpleDateFormat("M月d日 · E", Locale.CHINA).format(new Date()));
     }
 
     private void nextTraining() {
@@ -124,43 +154,20 @@ public class MainActivity extends Activity {
         return getPackageName().equals(pkg);
     }
 
-    private void updateHomeStatus() {
-        if (launcherStatus == null) return;
-        if (isHomeRoleHeld()) {
-            launcherStatus.setText("● SAGI 已是默认桌面 · 解锁 / Home 都会回到这里");
-        } else {
-            launcherStatus.setText("○ 还不是默认桌面 · 点这里设为 SAGI");
-        }
-    }
-
     private void requestHomeRole() {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 RoleManager rm = (RoleManager) getSystemService(ROLE_SERVICE);
-                if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_HOME)) {
-                    if (!rm.isRoleHeld(RoleManager.ROLE_HOME)) {
-                        startActivityForResult(
-                                rm.createRequestRoleIntent(RoleManager.ROLE_HOME),
-                                REQUEST_HOME_ROLE
-                        );
-                        return;
-                    }
-                    updateHomeStatus();
+                if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_HOME) && !rm.isRoleHeld(RoleManager.ROLE_HOME)) {
+                    startActivityForResult(
+                            rm.createRequestRoleIntent(RoleManager.ROLE_HOME),
+                            REQUEST_HOME_ROLE
+                    );
                     return;
                 }
             }
-
             startActivity(new Intent(Settings.ACTION_HOME_SETTINGS));
-        } catch (Exception e) {
-            try {
-                Intent intent = new Intent(Settings.ACTION_HOME_SETTINGS);
-                startActivity(intent);
-            } catch (Exception ignored) {
-                try {
-                    startActivity(new Intent(Settings.ACTION_SETTINGS));
-                } catch (Exception ignoredAgain) { }
-            }
-        }
+        } catch (Exception ignored) { }
     }
 
     @SuppressWarnings("deprecation")
