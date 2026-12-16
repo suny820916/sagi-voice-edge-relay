@@ -5,10 +5,14 @@
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:windowFullscreen">true</item>
-        <item name="android:windowBackground">#0C0D10</item>
+
+        <!-- Stable wallpaper-backed glass: show wallpaper, but DO NOT make the Activity translucent -->
+        <item name="android:windowShowWallpaper">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+
         <item name="android:colorAccent">#FF3B30</item>
-        <item name="android:statusBarColor">#0C0D10</item>
-        <item name="android:navigationBarColor">#0C0D10</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
     </style>
