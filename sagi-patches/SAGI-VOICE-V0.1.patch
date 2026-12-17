@@ -1,0 +1,170 @@
+diff --git a/src/services/talents/AndroidControlEngine.ts b/src/services/talents/AndroidControlEngine.ts
+new file mode 100644
+--- /dev/null
++++ b/src/services/talents/AndroidControlEngine.ts
+@@ -0,0 +1,101 @@
++import {Linking, Platform} from 'react-native';
++
++import {
++  SystemPromptContext,
++  TalentEngine,
++  TalentResult,
++  ToolDefinition,
++} from './types';
++
++type AndroidControlAction =
++  | 'open_settings'
++  | 'open_camera'
++  | 'open_music';
++
++const ANDROID_INTENTS: Record<AndroidControlAction, string> = {
++  open_settings: 'android.settings.SETTINGS',
++  open_camera: 'android.media.action.STILL_IMAGE_CAMERA',
++  // Kept for broad compatibility in this small V0.1 test build. Android still
++  // exposes the legacy action even though CATEGORY_APP_MUSIC is preferred for
++  // new native integrations.
++  open_music: 'android.intent.action.MUSIC_PLAYER',
++};
++
++const ACTION_LABELS: Record<AndroidControlAction, string> = {
++  open_settings: 'Settings',
++  open_camera: 'Camera',
++  open_music: 'Music',
++};
++
++const isAndroidControlAction = (
++  value: string,
++): value is AndroidControlAction => value in ANDROID_INTENTS;
++
++/**
++ * Minimal Android control talent for SAGI VOICE V0.1.
++ *
++ * It intentionally only launches three reversible system/app surfaces. No
++ * accessibility service, privileged permission, shell command, or background
++ * automation is used.
++ */
++export class AndroidControlEngine implements TalentEngine {
++  readonly name = 'android_control';
++
++  async execute(args: Record<string, any>): Promise<TalentResult> {
++    if (Platform.OS !== 'android') {
++      return {
++        type: 'error',
++        summary: 'android_control is only available on Android.',
++        errorMessage: 'Unsupported platform',
++      };
++    }
++
++    const action = typeof args.action === 'string' ? args.action : '';
++    if (!isAndroidControlAction(action)) {
++      return {
++        type: 'error',
++        summary: `android_control: unsupported action "${action}"`,
++        errorMessage:
++          'action must be one of open_settings, open_camera, open_music',
++      };
++    }
++
++    try {
++      await Linking.sendIntent(ANDROID_INTENTS[action]);
++      return {
++        type: 'text',
++        summary: `${ACTION_LABELS[action]} opened successfully on Android.`,
++      };
++    } catch (error) {
++      const message = error instanceof Error ? error.message : String(error);
++      return {
++        type: 'error',
++        summary: `Failed to open ${ACTION_LABELS[action]}.`,
++        errorMessage: message,
++      };
++    }
++  }
++
++  toToolDefinition(): ToolDefinition {
++    return {
++      type: 'function',
++      function: {
++        name: this.name,
++        description:
++          'Control this Android phone by opening Settings, Camera, or Music. Use this tool instead of explaining manual steps when the user asks to open one of those apps.',
++        parameters: {
++          type: 'object',
++          properties: {
++            action: {
++              type: 'string',
++              enum: ['open_settings', 'open_camera', 'open_music'],
++              description:
++                'The phone action to execute: open_settings, open_camera, or open_music.',
++            },
++          },
++          required: ['action'],
++        },
++      },
++    };
++  }
++
++  systemPromptFragment(_ctx: SystemPromptContext): string {
++    return [
++      'Android phone control is available through the android_control tool.',
++      'When the user asks in any language to open phone Settings, Camera, or Music, call android_control immediately.',
++      'Do not give manual instructions when android_control can perform the requested action.',
++    ].join(' ');
++  }
++}
++
++diff --git a/src/services/talents/index.ts b/src/services/talents/index.ts
++--- a/src/services/talents/index.ts
+++++ b/src/services/talents/index.ts
++@@ -1,6 +1,7 @@
++ import {RenderHtmlEngine} from './RenderHtmlEngine';
++ import {CalculateEngine} from './CalculateEngine';
++ import {DatetimeEngine} from './DatetimeEngine';
+++import {AndroidControlEngine} from './AndroidControlEngine';
++ import {WebSearchEngine} from './WebSearchEngine';
++ import {ReadUrlEngine} from './ReadUrlEngine';
++ import {talentRegistry} from './TalentRegistry';
++@@ -14,6 +15,7 @@ export type {TalentUI} from './TalentUIRegistry';
++ export {RenderHtmlEngine} from './RenderHtmlEngine';
++ export {CalculateEngine} from './CalculateEngine';
++ export {DatetimeEngine} from './DatetimeEngine';
+++export {AndroidControlEngine} from './AndroidControlEngine';
++ export {WebSearchEngine} from './WebSearchEngine';
++ export {ReadUrlEngine} from './ReadUrlEngine';
++ export type {SearchAccess} from './searchAccess';
++@@ -55,6 +57,7 @@ export function registerDefaultTalents(): void {
++   talentRegistry.register(new RenderHtmlEngine());
++   talentRegistry.register(new CalculateEngine());
++   talentRegistry.register(new DatetimeEngine());
+++  talentRegistry.register(new AndroidControlEngine());
++   const searchAccess = createSearchAccess();
++   talentRegistry.register(new WebSearchEngine(searchAccess));
++   talentRegistry.register(new ReadUrlEngine(searchAccess));
++
++diff --git a/android/app/build.gradle b/android/app/build.gradle
++--- a/android/app/build.gradle
+++++ b/android/app/build.gradle
++@@ -83,11 +83,11 @@ android {
++ 
++     namespace "com.pocketpal"
++     defaultConfig {
++-        applicationId "com.pocketpalai"
+++        applicationId "com.sagi.voice"
++         minSdkVersion rootProject.ext.minSdkVersion
++         targetSdkVersion rootProject.ext.targetSdkVersion
++         versionCode 163
++-        versionName "1.25.1"
+++        versionName "1.25.1-sagi-voice-v0.1"
++         ndk {
++             abiFilters "arm64-v8a", "x86_64"
++         }
++
++diff --git a/android/app/src/main/res/values/strings.xml b/android/app/src/main/res/values/strings.xml
++--- a/android/app/src/main/res/values/strings.xml
+++++ b/android/app/src/main/res/values/strings.xml
++@@ -1,4 +1,4 @@
++ <resources>
++-    <string name="app_name">PocketPal</string>
+++    <string name="app_name">SAGI VOICE</string>
++     <string name="download_channel_name">Model downloads</string>
++ </resources>
