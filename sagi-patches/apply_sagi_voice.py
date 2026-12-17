@@ -138,6 +138,13 @@ text = text.replace(
     'versionName "1.25.1-sagi-voice-v0.1"',
     1,
 )
+# Find X6 is arm64. Building only the target ABI cuts native llama/whisper
+# compilation time and avoids shipping an unnecessary x86_64 payload.
+text = text.replace(
+    'abiFilters "arm64-v8a", "x86_64"',
+    'abiFilters "arm64-v8a"',
+    1,
+)
 gradle.write_text(text, encoding="utf-8")
 
 strings = ROOT / "android/app/src/main/res/values/strings.xml"
