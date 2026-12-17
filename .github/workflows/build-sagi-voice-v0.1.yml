@@ -24,12 +24,9 @@ jobs:
           ref: v1.25.1
           path: pocketpal-src
 
-      - name: Apply SAGI VOICE patch
-        run: |
-          set -euo pipefail
-          cd pocketpal-src
-          git apply --check ../sagi-patches/SAGI-VOICE-V0.1.patch
-          git apply ../sagi-patches/SAGI-VOICE-V0.1.patch
+      - name: Apply SAGI VOICE overlay
+        working-directory: pocketpal-src
+        run: python ../sagi-patches/apply_sagi_voice.py
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
