@@ -17,6 +17,9 @@ jobs:
       # For this device-control test build use llama.rn's packaged Android
       # binaries instead of recompiling llama.cpp from source.
       ORG_GRADLE_PROJECT_rnllamaBuildFromSource: 'false'
+      # PocketPal defaults to arm64-v8a,x86_64. Force the whole React Native
+      # native dependency graph to build only for the Find X6 architecture.
+      ORG_GRADLE_PROJECT_reactNativeArchitectures: 'arm64-v8a'
     steps:
       - name: Check out SAGI build harness
         uses: actions/checkout@v4
