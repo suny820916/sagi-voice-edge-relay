@@ -113,58 +113,58 @@ new file mode 100644
 +  }
 +}
 +
-+diff --git a/src/services/talents/index.ts b/src/services/talents/index.ts
-+--- a/src/services/talents/index.ts
-++++ b/src/services/talents/index.ts
-+@@ -1,6 +1,7 @@
-+ import {RenderHtmlEngine} from './RenderHtmlEngine';
-+ import {CalculateEngine} from './CalculateEngine';
-+ import {DatetimeEngine} from './DatetimeEngine';
-++import {AndroidControlEngine} from './AndroidControlEngine';
-+ import {WebSearchEngine} from './WebSearchEngine';
-+ import {ReadUrlEngine} from './ReadUrlEngine';
-+ import {talentRegistry} from './TalentRegistry';
-+@@ -14,6 +15,7 @@ export type {TalentUI} from './TalentUIRegistry';
-+ export {RenderHtmlEngine} from './RenderHtmlEngine';
-+ export {CalculateEngine} from './CalculateEngine';
-+ export {DatetimeEngine} from './DatetimeEngine';
-++export {AndroidControlEngine} from './AndroidControlEngine';
-+ export {WebSearchEngine} from './WebSearchEngine';
-+ export {ReadUrlEngine} from './ReadUrlEngine';
-+ export type {SearchAccess} from './searchAccess';
-+@@ -55,6 +57,7 @@ export function registerDefaultTalents(): void {
-+   talentRegistry.register(new RenderHtmlEngine());
-+   talentRegistry.register(new CalculateEngine());
-+   talentRegistry.register(new DatetimeEngine());
-++  talentRegistry.register(new AndroidControlEngine());
-+   const searchAccess = createSearchAccess();
-+   talentRegistry.register(new WebSearchEngine(searchAccess));
-+   talentRegistry.register(new ReadUrlEngine(searchAccess));
-+
-+diff --git a/android/app/build.gradle b/android/app/build.gradle
-+--- a/android/app/build.gradle
-++++ b/android/app/build.gradle
-+@@ -83,11 +83,11 @@ android {
-+ 
-+     namespace "com.pocketpal"
-+     defaultConfig {
-+-        applicationId "com.pocketpalai"
-++        applicationId "com.sagi.voice"
-+         minSdkVersion rootProject.ext.minSdkVersion
-+         targetSdkVersion rootProject.ext.targetSdkVersion
-+         versionCode 163
-+-        versionName "1.25.1"
-++        versionName "1.25.1-sagi-voice-v0.1"
-+         ndk {
-+             abiFilters "arm64-v8a", "x86_64"
-+         }
-+
-+diff --git a/android/app/src/main/res/values/strings.xml b/android/app/src/main/res/values/strings.xml
-+--- a/android/app/src/main/res/values/strings.xml
-++++ b/android/app/src/main/res/values/strings.xml
-+@@ -1,4 +1,4 @@
-+ <resources>
-+-    <string name="app_name">PocketPal</string>
-++    <string name="app_name">SAGI VOICE</string>
-+     <string name="download_channel_name">Model downloads</string>
-+ </resources>
+diff --git a/src/services/talents/index.ts b/src/services/talents/index.ts
+--- a/src/services/talents/index.ts
++++ b/src/services/talents/index.ts
+@@ -1,6 +1,7 @@
+ import {RenderHtmlEngine} from './RenderHtmlEngine';
+ import {CalculateEngine} from './CalculateEngine';
+ import {DatetimeEngine} from './DatetimeEngine';
++import {AndroidControlEngine} from './AndroidControlEngine';
+ import {WebSearchEngine} from './WebSearchEngine';
+ import {ReadUrlEngine} from './ReadUrlEngine';
+ import {talentRegistry} from './TalentRegistry';
+@@ -14,6 +15,7 @@ export type {TalentUI} from './TalentUIRegistry';
+ export {RenderHtmlEngine} from './RenderHtmlEngine';
+ export {CalculateEngine} from './CalculateEngine';
+ export {DatetimeEngine} from './DatetimeEngine';
++export {AndroidControlEngine} from './AndroidControlEngine';
+ export {WebSearchEngine} from './WebSearchEngine';
+ export {ReadUrlEngine} from './ReadUrlEngine';
+ export type {SearchAccess} from './searchAccess';
+@@ -55,6 +57,7 @@ export function registerDefaultTalents(): void {
+   talentRegistry.register(new RenderHtmlEngine());
+   talentRegistry.register(new CalculateEngine());
+   talentRegistry.register(new DatetimeEngine());
++  talentRegistry.register(new AndroidControlEngine());
+   const searchAccess = createSearchAccess();
+   talentRegistry.register(new WebSearchEngine(searchAccess));
+   talentRegistry.register(new ReadUrlEngine(searchAccess));
+
+diff --git a/android/app/build.gradle b/android/app/build.gradle
+--- a/android/app/build.gradle
++++ b/android/app/build.gradle
+@@ -83,11 +83,11 @@ android {
+ 
+     namespace "com.pocketpal"
+     defaultConfig {
+-        applicationId "com.pocketpalai"
++        applicationId "com.sagi.voice"
+         minSdkVersion rootProject.ext.minSdkVersion
+         targetSdkVersion rootProject.ext.targetSdkVersion
+         versionCode 163
+-        versionName "1.25.1"
++        versionName "1.25.1-sagi-voice-v0.1"
+         ndk {
+             abiFilters "arm64-v8a", "x86_64"
+         }
+
+diff --git a/android/app/src/main/res/values/strings.xml b/android/app/src/main/res/values/strings.xml
+--- a/android/app/src/main/res/values/strings.xml
++++ b/android/app/src/main/res/values/strings.xml
+@@ -1,4 +1,4 @@
+ <resources>
+-    <string name="app_name">PocketPal</string>
++    <string name="app_name">SAGI VOICE</string>
+     <string name="download_channel_name">Model downloads</string>
+ </resources>
