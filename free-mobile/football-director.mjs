@@ -16,7 +16,7 @@ const roles = {
 };
 
 function classify(text, previous, final) {
-  if (/差一点|差点|险些|错失|没能|未能|没有进球|不进|打偏|被取消|进球(?:被判)?无效|越位在先|丢球|出局|扳平未果/.test(text)) return 'SETBACK';
+  if (/差一点|差点|险些|错失|进球(?:被)?吹(?:掉|没了)|没能|未能|没有进球|不进|打偏|被取消|进球(?:被判)?无效|越位在先|丢球|出局|扳平未果/.test(text)) return 'SETBACK';
   // FIFA's VAR communication distinguishes review from the referee's final decision.
   // https://inside.fifa.com/innovation/news/how-fans-stay-informed-about-var-decisions
   const goalConfirmed = /(?:主裁判|裁判|VAR)(?:最终|正式|已经)?(?:确认|判定|宣布)(?:这粒|这球|该粒)?(?:进球|入球)有效|(?:进球|入球)(?:最终|正式|已经)?被确认有效/i;
