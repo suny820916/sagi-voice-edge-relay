@@ -1,0 +1,23 @@
+serverAddr = "43.129.80.106"
+serverPort = 7000
+
+auth.method = "token"
+auth.tokenSource.type = "file"
+auth.tokenSource.file.path = "E:/SAGI/frp/frp_token.txt"
+
+transport.tls.enable = true
+
+webServer.addr = "127.0.0.1"
+webServer.port = 7400
+
+[[proxies]]
+name = "sagi-gpt-bridge"
+type = "http"
+localIP = "127.0.0.1"
+localPort = __BRIDGE_PORT__
+customDomains = ["voice.sagisports.cn"]
+
+healthCheck.type = "tcp"
+healthCheck.intervalSeconds = 10
+healthCheck.timeoutSeconds = 5
+healthCheck.maxFailed = 3

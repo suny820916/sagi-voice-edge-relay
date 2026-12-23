@@ -1,0 +1,13 @@
+bindPort = 7000
+vhostHTTPPort = 8080
+
+auth.method = "token"
+auth.tokenSource.type = "file"
+auth.tokenSource.file.path = "/etc/frp/token"
+
+transport.tls.force = true
+transport.maxPoolCount = 5
+
+log.to = "console"
+log.level = "info"
+log.maxDays = 3
