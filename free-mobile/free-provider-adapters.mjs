@@ -46,6 +46,11 @@ export function makeProviders(fetcher=fetch){
       const r=await checked(fetcher,EDGE+"/api/gpt-sovits",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:req.text,mode:req.mode==="ai_female"?"ai_female":"ai_male",style:req.style||"football_pro",intensity:req.profile?.intensity??68,emotion_curve:"build",segment_index:0,segment_count:1,speed:req.profile?.speed??1})},signal);
       return {audio:await r.blob(),durationMode:"自然时长"};
     }},
+    {id:"SAGI 纪录片男声",engine:"sagi_documentary",allowed:true,timeoutMs:119000,generate:async(req,signal)=>{
+      const r=await checked(fetcher,EDGE+"/api/gpt-sovits",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:req.text,mode:"ai_male",voice_profile:"sagi_documentary",style:req.style||"football_pro",speed:req.profile?.speed??1})},signal);
+      if(r.headers.get("X-SAGI-Voice-Profile")!=="sagi_documentary")throw new Error("专属声线未经后端确认，拒绝使用其他音色");
+      return {audio:await r.blob(),durationMode:"自然时长",voiceProfile:"sagi_documentary"};
+    }},
     {id:"Qwen 1.7B",engine:"public_demo",allowed:true,publicDemo:true,timeoutMs:60000,generate:async(req,signal)=>{
       const endpoint=QWEN+"/gradio_api/call/generate_custom_voice";
       const r=await checked(fetcher,endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:[req.text,"Chinese",req.speaker||"Uncle_fu",req.instruction||"专业足球解说，准确朗读原文。","1.7B"]})},signal);
