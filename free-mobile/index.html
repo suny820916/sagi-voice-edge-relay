@@ -1,16 +1,17 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101310"><title>SAGI VOICE V1.9 GPT-SoVITS</title><style>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101310"><title>SAGI VOICE V1.9.1 QA</title><style>
 *{box-sizing:border-box}body{background:#101310;color:#fff;font:16px system-ui,sans-serif;margin:0;padding:calc(22px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom))}main{max-width:580px;margin:auto}h1{font-size:25px}i{color:#ef3939}p,small{color:#b4b8ae}textarea,select,button{font:inherit;border-radius:12px;padding:13px;border:1px solid #575c50;background:#1b201a;color:#fff}textarea,select,audio{width:100%}textarea{min-height:190px;resize:vertical}button{min-height:48px;margin:8px 4px 8px 0}button.primary{background:#e4ca87;color:#121611;font-weight:700}button:disabled{opacity:.45}label{display:block;margin:12px 0}#status{min-height:48px;overflow-wrap:anywhere}a{color:#e4ca87}audio{margin-top:12px}
 #directorPlan{margin:8px 0}#directorPlan summary,.variant-summary{font-size:14px}#planRows{list-style:none;padding:0;max-height:250px;overflow:auto;margin:8px 0}#planRows li{padding:7px 9px;border-bottom:1px solid #41473d;overflow-wrap:anywhere}#planRows p{margin:0;color:#fff;white-space:pre-wrap}#planRows small{display:block;margin-top:2px;font-size:13px}#planJson{max-height:180px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}#choices{margin:8px 0}#choices button{padding:8px 10px;margin:2px}#choices article{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px;align-items:center;margin:5px 0}#abAudio{margin-top:4px}input[type=text]{width:100%;font:inherit;border-radius:10px;padding:10px;border:1px solid #575c50;background:#1b201a;color:#fff}.lexrow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.lexrow button{grid-column:1/-1;margin:0}.lexitem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid #41473d}.lexitem small{overflow-wrap:anywhere}.lexitem button{min-height:34px;padding:6px 9px;margin:0}#waveform{width:100%;height:64px;margin-top:8px;border:1px solid #41473d;border-radius:10px;background:#151914;touch-action:manipulation}#polishStatus{display:block;margin-top:5px}
-</style><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="./icon.svg"></head><body><main><h1>SAGI VOICE<i>●</i></h1><p>V1.9 GPT-SoVITS · 独立集成测试版</p><textarea id="text" placeholder="输入足球解说文案"></textarea><small>每次最多 600 字，超出时保留原稿。长稿生成可能需要更久。</small><label>解说声线<select id="mode"><option value="ai_male">男声 · 沉稳浑厚</option><option value="ai_female">女声 · 成熟温暖</option></select></label><label>声音引擎<select id="engine"><option value="edge">Edge · 稳定</option><option value="gpt_sovits" disabled>GPT-SoVITS · 未连接</option></select></label><small id="engineStatus">正在检测 GPT-SoVITS 服务…</small><details id="temporaryBridge"><summary>GPT 连接</summary><label>GPT Bridge 地址<input id="gptBridgeUrl" type="url" inputmode="url" placeholder="https://voice.sagisports.cn" autocomplete="off" style="width:100%;font:inherit"></label><label>访问码<input id="gptBridgeKey" type="password" autocomplete="off" style="width:100%;font:inherit"></label><button id="saveGptBridge" type="button">保存并检测</button><small id="gptBridgeStatus" role="status"></small></details><details id="professional"><summary>专业设置</summary><label><input id="director" type="checkbox" checked> 逐句足球导演</label><label><input id="ab" type="checkbox"> A/B 试听实验</label><button id="inspectPlan" type="button">查看导演计划</button><details id="directorPlan" hidden><summary>导演计划</summary><ol id="planRows"></ol><small id="planNote"></small><details id="developerPlan"><summary>高级 / 开发者数据</summary><pre id="planJson"></pre></details></details><div id="regenerateControls" hidden><label>重生成片段<select id="regenerateSegment"></select></label><label>这一段的调整<select id="segmentDelivery"><option value="">原参数</option><option value="slower">说慢一点</option><option value="softer">语气克制一点</option><option value="pause">说完多停一下</option></select></label><button id="regeneratePart" type="button">重生成这一段</button></div><details id="pronunciationBox"><summary>足球读音字典</summary><div class="lexrow"><input id="pronunciationTerm" type="text" maxlength="60" placeholder="原词 / 球员名"><input id="pronunciationReading" type="text" maxlength="80" placeholder="希望怎么读"><button id="addPronunciation" type="button">添加读音</button></div><div id="pronunciationList"></div><small>只保存在本机。导演计划仍显示原文，生成时才使用读音替换。</small></details><label><input id="trimSilence" type="checkbox" checked> 自动清理首尾长静音</label><label><input id="normalizeAudio" type="checkbox" checked> 成品音量统一</label><small id="polishStatus"></small><section id="learning"><label><input id="useLearned" type="checkbox" checked> 自动学习（智能足球模式）</label><small id="learningStatus" role="status"></small></section><label>解说风格<select id="style"><option value="football_auto" selected>智能足球情绪导演（自然蓄力）</option><option value="football_pro">沉稳专业</option><option value="football_goal">关键时刻高燃</option><option value="football_warm">温情纪录片</option></select></label></details><label>目标时长<select id="target"><option value="0">自然时长</option><option value="10">10秒</option><option value="15">15秒</option><option value="20">20秒</option><option value="30">30秒</option><option value="45">45秒</option><option value="60">60秒</option></select></label><button class="primary" id="generate">生成配音</button><button id="cancel" disabled>取消</button><p id="status" role="status" aria-live="polite">正在加载 V1.8…</p><section id="choices" hidden aria-label="选择导演方案"><article><div class="variant-summary"><strong>A 方案</strong><br><small>沉稳 · 克制 · 纪录片</small></div><button id="playA" type="button">▶ 试听 A</button><button id="preferA" type="button">使用 A 方案</button></article><article><div class="variant-summary"><strong>B 方案</strong><br><small>节奏起伏 · 重点句加强</small></div><button id="playB" type="button">▶ 试听 B</button><button id="preferB" type="button">使用 B 方案</button></article><audio id="abAudio" controls playsinline hidden></audio></section><audio id="audio" controls playsinline hidden></audio><canvas id="waveform" width="520" height="64" hidden aria-label="成品波形"></canvas><button id="save" disabled>保存音频</button><p><small>逐句模式支持目标时长校准。Edge 使用男/女声选择；GPT-SoVITS 使用服务器配置的参考声线。</small></p><button id="update" hidden>更新版本</button></main><script type="module">
+#voiceQA{margin:14px 0;border-top:1px solid #41473d;padding:12px 0}#voiceQA h2{font-size:18px;margin:3px 0}#qaStatus{white-space:pre-wrap;overflow-wrap:anywhere}#qaIssues{list-style:none;padding:0}#qaIssues li{border:1px solid #41473d;border-radius:10px;padding:10px;margin:8px 0;overflow-wrap:anywhere}#qaIssues p{margin:5px 0;color:#fff}#qaIssues button{min-height:44px;padding:9px}#qaTranscript{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}#qaImport{width:100%;max-width:100%;font-size:14px}#qaPlayer[hidden]{display:none}</style><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="./icon.svg"></head><body><main><h1>SAGI VOICE<i>●</i></h1><p>V1.9.1 · 自动发音质检</p><textarea id="text" placeholder="输入足球解说文案"></textarea><small>每次最多 600 字，超出时保留原稿。长稿生成可能需要更久。</small><label>解说声线<select id="mode"><option value="ai_male">男声 · 沉稳浑厚</option><option value="ai_female">女声 · 成熟温暖</option></select></label><label>声音引擎<select id="engine"><option value="edge">Edge · 稳定</option><option value="gpt_sovits" disabled>GPT-SoVITS · 未连接</option></select></label><small id="engineStatus">正在检测 GPT-SoVITS 服务…</small><details id="temporaryBridge"><summary>GPT 连接</summary><label>GPT Bridge 地址<input id="gptBridgeUrl" type="url" inputmode="url" placeholder="https://voice.sagisports.cn" autocomplete="off" style="width:100%;font:inherit"></label><label>访问码<input id="gptBridgeKey" type="password" autocomplete="off" style="width:100%;font:inherit"></label><button id="saveGptBridge" type="button">保存并检测</button><small id="gptBridgeStatus" role="status"></small></details><details id="professional"><summary>专业设置</summary><label><input id="director" type="checkbox" checked> 逐句足球导演</label><label><input id="ab" type="checkbox"> A/B 试听实验</label><button id="inspectPlan" type="button">查看导演计划</button><details id="directorPlan" hidden><summary>导演计划</summary><ol id="planRows"></ol><small id="planNote"></small><details id="developerPlan"><summary>高级 / 开发者数据</summary><pre id="planJson"></pre></details></details><div id="regenerateControls" hidden><label>重生成片段<select id="regenerateSegment"></select></label><label>这一段的调整<select id="segmentDelivery"><option value="">原参数</option><option value="slower">说慢一点</option><option value="softer">语气克制一点</option><option value="pause">说完多停一下</option></select></label><button id="regeneratePart" type="button">重生成这一段</button></div><details id="pronunciationBox"><summary>足球读音字典</summary><div class="lexrow"><input id="pronunciationTerm" type="text" maxlength="60" placeholder="原词 / 球员名"><input id="pronunciationReading" type="text" maxlength="80" placeholder="希望怎么读"><button id="addPronunciation" type="button">添加读音</button></div><div id="pronunciationList"></div><small>只保存在本机。导演计划仍显示原文，生成时才使用读音替换。</small></details><label><input id="trimSilence" type="checkbox" checked> 自动清理首尾长静音</label><label><input id="normalizeAudio" type="checkbox" checked> 成品音量统一</label><small id="polishStatus"></small><section id="learning"><label><input id="useLearned" type="checkbox" checked> 自动学习（智能足球模式）</label><small id="learningStatus" role="status"></small></section><label>解说风格<select id="style"><option value="football_auto" selected>智能足球情绪导演（自然蓄力）</option><option value="football_pro">沉稳专业</option><option value="football_goal">关键时刻高燃</option><option value="football_warm">温情纪录片</option></select></label></details><label>目标时长<select id="target"><option value="0">自然时长</option><option value="10">10秒</option><option value="15">15秒</option><option value="20">20秒</option><option value="30">30秒</option><option value="45">45秒</option><option value="60">60秒</option></select></label><button class="primary" id="generate">生成配音</button><button id="cancel" disabled>取消</button><p id="status" role="status" aria-live="polite">正在加载 V1.9.1…</p><section id="choices" hidden aria-label="选择导演方案"><article><div class="variant-summary"><strong>A 方案</strong><br><small>沉稳 · 克制 · 纪录片</small></div><button id="playA" type="button">▶ 试听 A</button><button id="preferA" type="button">使用 A 方案</button></article><article><div class="variant-summary"><strong>B 方案</strong><br><small>节奏起伏 · 重点句加强</small></div><button id="playB" type="button">▶ 试听 B</button><button id="preferB" type="button">使用 B 方案</button></article><audio id="abAudio" controls playsinline hidden></audio></section><audio id="audio" controls playsinline hidden></audio><canvas id="waveform" width="520" height="64" hidden aria-label="成品波形"></canvas><button id="save" disabled>保存音频</button><section id="voiceQA"><h2>自动发音质检</h2><label><input id="autoQA" type="checkbox" checked> 配音完成后自动检查</label><small>使用已有 SAGI 云端语音识别分析实际配音，不更换音色。关闭后不自动上传；文字对照不是声调或同音字的精准检测。</small><div><button id="qaRun" type="button" disabled>检查成品</button><button id="qaCancel" type="button" disabled>取消质检</button></div><label>检查其他配音（原稿使用上方文字）<input id="qaImport" type="file" accept="audio/*,.wav,.mp3,.m4a"></label><button id="qaImportRun" type="button" disabled>检查导入的配音</button><p id="qaStatus" role="status" aria-live="polite">等待配音完成。</p><audio id="qaPlayer" controls playsinline hidden></audio><ul id="qaIssues"></ul><details id="qaTranscriptBox" hidden><summary>查看识别文字</summary><p id="qaTranscript"></p></details></section><p><small>逐句模式支持目标时长校准。Edge 使用男/女声选择；GPT-SoVITS 使用服务器配置的参考声线。</small></p><button id="update" hidden>更新版本</button></main><script type="module">
 import {learnReference,referenceDistance,builtInReference,adaptiveReference,recordReferenceResult} from './reference-style.mjs';
 import {planFootball,estimateDuration,groupDirectorPlan} from './football-director.mjs';
 import {renderDirector,regenerateDirectorPart} from './director-audio.mjs';
 import {loadLexicon,saveLexicon,addLexiconEntry,removeLexiconEntry,applyLexicon} from './pronunciation-lexicon.mjs';
 import {polishAudio,analyzeWaveform} from './production-audio.mjs';
 import {generateFree} from './free-engine-router.mjs';
+import {compareQA,transcribeQA} from './voice-qa.mjs';
 import {makeProviders,getEngineStatus,validateBrowserAudio} from './free-provider-adapters.mjs';
 const $=id=>document.getElementById(id);let controller,blob,url,previewUrl,experiment,segmentOutput,lexiconEntries=loadLexicon(),engineState={gpt_sovits:false};
-$('status').textContent='等待生成 · V1.9已就绪';
+$('status').textContent='等待生成 · V1.9.1 已就绪';
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').then(reg=>{const show=()=>{if(reg.waiting){$('update').hidden=false;$('update').disabled=!!controller;$('update').onclick=()=>{if(controller)return;reg.waiting?.postMessage('UPDATE')}}};show();reg.addEventListener('updatefound',()=>reg.installing?.addEventListener('statechange',show));let reloading=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!$('update').hidden&&!reloading&&!controller){reloading=true;location.reload()}});}).catch(()=>{})}
 try{$('text').value=localStorage.getItem('sagi-free-draft')||''}catch{}
 $('text').addEventListener('input',()=>{try{localStorage.setItem('sagi-free-draft',$('text').value)}catch{}});
@@ -58,6 +59,70 @@ $('waveform').onclick=event=>{
  const rect=$('waveform').getBoundingClientRect();
  $('audio').currentTime=Math.max(0,Math.min($('audio').duration,(event.clientX-rect.left)/rect.width*$('audio').duration));
 };
+let qaController=null,qaEpoch=0,qaCompleted=null,qaAudioURL='',qaStopAt=null,qaSnapshot='',qaPartTexts=[],qaRunBusy=false;
+try { $('autoQA').checked=localStorage.getItem('sagi-voice-auto-qa')!=='off'; } catch{}
+$('autoQA').onchange=()=>{try{localStorage.setItem('sagi-voice-auto-qa',$('autoQA').checked?'on':'off')}catch{}};
+function clearQA(message='等待配音完成。'){
+ qaEpoch++;qaController?.abort();qaController=null;qaRunBusy=false;
+ $('qaCancel').disabled=true;$('qaRun').disabled=!qaCompleted;
+ $('qaImportRun').disabled=!$('qaImport').files[0];
+ $('qaIssues').replaceChildren();$('qaTranscriptBox').hidden=true;$('qaTranscript').textContent='';
+ $('qaStatus').textContent=message;$('qaPlayer').pause();$('qaPlayer').removeAttribute('src');$('qaPlayer').load();$('qaPlayer').hidden=true;qaStopAt=null;
+ if(qaAudioURL){URL.revokeObjectURL(qaAudioURL);qaAudioURL=''}
+}
+function prepareQA(audio){
+ qaCompleted={audio,reference:qaSnapshot,parts:[...qaPartTexts],canRegenerate:!!segmentOutput};
+ clearQA('成品已就绪，随时可以检查。');$('qaRun').disabled=false;
+ if($('autoQA').checked)runQA(qaCompleted);
+}
+function qaElement(tag,text){const el=document.createElement(tag);el.textContent=text;return el}
+function qaTime(s){return Number.isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'—'}
+$('qaPlayer').addEventListener('timeupdate',()=>{if(qaStopAt!=null&&$('qaPlayer').currentTime>=qaStopAt){$('qaPlayer').pause();qaStopAt=null}});
+function showQA(report,job,model){
+ $('qaStatus').textContent=(report.match==null?'未获得有效语音':'文字匹配度 '+report.match+'%')+' · '+(report.status==='text_match'?'未发现文字差异，仍需试听发音。':report.issues.length+' 处需复核。')+'\n'+(model||'SAGI 云端识别')+'；位置为句段时间，非精确音素。';
+ $('qaTranscript').textContent=report.transcript||'未识别出语音';$('qaTranscriptBox').hidden=false;
+ qaAudioURL=URL.createObjectURL(job.audio);$('qaPlayer').src=qaAudioURL;$('qaPlayer').hidden=false;
+ for(const issue of report.issues){
+  const li=document.createElement('li');
+  li.append(qaElement('strong',qaTime(issue.start)+'–'+qaTime(issue.end)+' · '+issue.reason),qaElement('p','原稿（含读音字典）：'+(issue.expected||'—')),qaElement('p','识别：'+(issue.heard||'—')));
+  if(issue.context)li.append(qaElement('small','上下文：'+issue.context));
+  const listen=qaElement('button','试听这一处');listen.type='button';listen.onclick=()=>{const a=$('qaPlayer');a.currentTime=Math.max(0,issue.start-.2);qaStopAt=Number.isFinite(issue.end)?issue.end+.2:null;a.play().catch(()=>{})};li.append(listen);
+  if(job.canRegenerate&&Number.isInteger(issue.partIndex)&&qaCompleted===job){
+   const fix=qaElement('button','定位重读第 '+(issue.partIndex+1)+' 段');fix.type='button';fix.onclick=()=>{
+    if(controller||qaCompleted!==job)return;
+    $('professional').open=true;$('regenerateSegment').value=String(issue.partIndex);
+    $('regenerateControls').scrollIntoView({block:'center',behavior:'smooth'});
+   };li.append(fix);
+  }
+  $('qaIssues').append(li)
+ }
+}
+async function runQA(job){
+ if(!job?.audio||!job.reference?.trim())return;
+ clearQA('正在上传实际配音并识别。首次云端唤醒可能较慢…');
+ const epoch=qaEpoch,ac=new AbortController();qaController=ac;qaRunBusy=true;
+ $('qaCancel').disabled=false;$('qaRun').disabled=true;$('qaImportRun').disabled=true;
+ const timer=setTimeout(()=>ac.abort('timeout'),125000);
+ try{
+  const response=await transcribeQA(job.audio,{signal:ac.signal});
+  if(epoch!==qaEpoch||ac.signal.aborted)return;
+  showQA(compareQA(job.reference,response.segments,job.parts),job,response.engine)
+ }catch(e){
+  if(epoch!==qaEpoch)return;
+  $('qaStatus').textContent=ac.signal.aborted?'质检取消或超时，原配音仍可保存。':'质检未完成：'+(e.message||e)+'。原配音仍可保存。'
+ }finally{
+  clearTimeout(timer);
+  if(epoch===qaEpoch){qaController=null;qaRunBusy=false;$('qaCancel').disabled=true;$('qaRun').disabled=!qaCompleted;$('qaImportRun').disabled=!$('qaImport').files[0]}
+ }
+}
+$('qaRun').onclick=()=>runQA(qaCompleted);
+$('qaCancel').onclick=()=>{if(qaRunBusy)clearQA('质检已取消；不影响成品。')};
+$('qaImport').onchange=()=>{$('qaImportRun').disabled=!$('qaImport').files[0]||qaRunBusy};
+$('qaImportRun').onclick=()=>{
+ const file=$('qaImport').files[0],reference=$('text').value.trim();
+ if(!file||!reference||reference.length>600){$('qaStatus').textContent='请选择音频并输入1至600字原稿。';return}
+ runQA({audio:file,reference,parts:[],canRegenerate:false});
+};
 async function finalizeAudio(input,{autoplay=true}={}){
  const trim=$('trimSilence').checked,normalize=$('normalizeAudio').checked;
  let info;
@@ -74,6 +139,7 @@ async function finalizeAudio(input,{autoplay=true}={}){
  if(normalize&&Math.abs(info.gainDb)>.15)details.push('音量 '+(info.gainDb>0?'+':'')+info.gainDb.toFixed(1)+'dB');
  $('polishStatus').textContent=details.length?'成品处理 · '+details.join(' · '):(trim||normalize?'成品处理完成':'成品处理关闭');
  if(autoplay)$('audio').play().catch(()=>{});
+ prepareQA(blob);
  return info;
 }
 function updateLearning(){
@@ -241,6 +307,7 @@ function closePreview(){
 $('cancel').onclick=()=>controller?.abort();
 $('generate').onclick=async()=>{
  const text=$('text').value.trim();if(!text||text.length>600){$('status').textContent='请输入 1 至 600 字';return}
+ qaCompleted=null;qaSnapshot=spoken(text).text;qaPartTexts=[];clearQA('等待本次生成完成。');
  experiment=null;$('choices').hidden=true;closePreview();
  $('directorPlan').hidden=true;
  segmentOutput=null;$('regenerateControls').hidden=true;$('waveform').hidden=true;$('polishStatus').textContent='';
@@ -327,6 +394,7 @@ $('generate').onclick=async()=>{
  }
  if(result.parts){
   segmentOutput={result,mode,target,engine};
+  qaPartTexts=result.parts.map(({item})=>spoken(item.text).text);qaSnapshot=qaPartTexts.join(' ');
   $('regenerateSegment').replaceChildren(...result.parts.map(({item},index)=>
    new Option((index+1)+' · '+item.text.trim(),String(index))));
   $('segmentDelivery').value='';
@@ -340,6 +408,7 @@ $('regeneratePart').onclick=async()=>{
  const index=Number($('regenerateSegment').value);
  const {mode,target,engine,result:previous}=segmentOutput;
  const delivery=$('segmentDelivery').value;
+ clearQA('正在补读，完成后重新检查。');
  controller=new AbortController();
  $('generate').disabled=$('regeneratePart').disabled=$('update').disabled=true;
  $('cancel').disabled=false;
@@ -351,6 +420,7 @@ $('regeneratePart').onclick=async()=>{
    text:spoken(item.text).text,style:item.style,mode,profile:{speed:item.speed,intensity:item.intensity},
   },engineProviders,{signal,validateAudio:validateBrowserAudio}),signal,delivery);
   segmentOutput.result=result;
+  if(qaPartTexts[index]!==undefined){qaPartTexts[index]=spoken(result.parts[index].item.text).text;qaSnapshot=qaPartTexts.join(' ')}
   $('segmentDelivery').value='';
   const finished=await finalizeAudio(result.audio);const finalDuration=finished.durationSeconds||result.durationSeconds;
   $('status').textContent='整篇已更新 · '+finalDuration.toFixed(2)+' 秒'+
@@ -392,6 +462,7 @@ async function selectExperiment(label,remember){
    localStorage.setItem('sagi-director-history',JSON.stringify(history));
   }
  }catch{}
+ qaPartTexts=[];
  const finished=await finalizeAudio(selection.audio);const finalDuration=finished.durationSeconds||selection.durationSeconds;
  $('status').textContent='已使用 '+label+' · '+finalDuration.toFixed(2)+' 秒';
 }
